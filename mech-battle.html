@@ -1,0 +1,1311 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>像素机甲对决 - Pixel Mech Duel</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body {
+    width: 100%; height: 100%;
+    background: #0a0a14;
+    color: #e8e8f0;
+    font-family: 'Courier New', Consolas, monospace;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  #game-container {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background:
+      radial-gradient(ellipse at 20% 20%, rgba(255, 50, 80, 0.08), transparent 50%),
+      radial-gradient(ellipse at 80% 30%, rgba(0, 200, 255, 0.08), transparent 50%),
+      #0a0a14;
+    image-rendering: pixelated;
+  }
+  canvas {
+    image-rendering: pixelated;
+    image-rendering: -moz-crisp-edges;
+    image-rendering: crisp-edges;
+    box-shadow:
+      0 0 60px rgba(255, 50, 80, 0.25),
+      0 0 120px rgba(0, 200, 255, 0.2),
+      0 0 0 4px #1a1a2e,
+      0 0 0 8px #0a0a14;
+    border-radius: 4px;
+  }
+  #hud {
+    position: absolute;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(92vw, 960px);
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 16px;
+    pointer-events: none;
+  }
+  .hud-side {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .hud-side.right { align-items: flex-end; }
+  .pilot-name {
+    font-size: 14px;
+    letter-spacing: 2px;
+    font-weight: bold;
+    text-shadow: 2px 2px 0 #000;
+  }
+  .p1 .pilot-name { color: #ff5060; }
+  .p2 .pilot-name { color: #40c8ff; }
+  .hp-bar-wrap {
+    width: 100%;
+    height: 20px;
+    background: #000;
+    border: 2px solid #444;
+    position: relative;
+    overflow: hidden;
+  }
+  .hud-side.right .hp-bar-wrap { direction: rtl; }
+  .hp-bar-fill {
+    height: 100%;
+    transition: width 0.2s ease;
+    background: linear-gradient(90deg, #ff2040, #ff8060);
+    box-shadow: inset 0 0 8px rgba(255,255,255,0.3);
+  }
+  .p2 .hp-bar-fill {
+    background: linear-gradient(90deg, #2080ff, #60c0ff);
+  }
+  .hp-text {
+    font-size: 11px;
+    color: #aaa;
+    letter-spacing: 1px;
+  }
+  .energy-row {
+    display: flex;
+    gap: 4px;
+  }
+  .hud-side.right .energy-row { flex-direction: row-reverse; }
+  .energy-cell {
+    width: 16px;
+    height: 8px;
+    background: #222;
+    border: 1px solid #444;
+  }
+  .energy-cell.filled {
+    background: linear-gradient(180deg, #ffe060, #ff9020);
+    box-shadow: 0 0 4px #ffb040;
+  }
+  .vs-text {
+    font-size: 28px;
+    font-weight: bold;
+    letter-spacing: 4px;
+    color: #aaa;
+    align-self: center;
+    text-shadow: 0 0 10px rgba(255,255,255,0.3);
+  }
+  #controls-hint {
+    position: absolute;
+    bottom: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 12px;
+    font-size: 11px;
+    color: #888;
+    letter-spacing: 1px;
+    background: rgba(0,0,0,0.6);
+    padding: 10px 20px;
+    border: 1px solid #333;
+    border-radius: 4px;
+    pointer-events: none;
+    max-width: 96vw;
+  }
+  .ctrl-block {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .ctrl-title {
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 2px;
+  }
+  .ctrl-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+  }
+  .ctrl-sep {
+    color: #444;
+    margin: 0 4px;
+  }
+  .ctrl-label { color: #777; font-size: 10px; margin-right: 2px; }
+  .ctrl-key {
+    display: inline-block;
+    padding: 2px 7px;
+    background: #1a1a2e;
+    border: 1px solid #444;
+    color: #ccc;
+    border-radius: 3px;
+    font-size: 10px;
+    font-weight: bold;
+    min-width: 20px;
+    text-align: center;
+    margin: 0 1px;
+    box-shadow: 0 1px 0 rgba(255,255,255,0.05);
+  }
+  .ctrl-block.p1-ctrl .ctrl-key { border-color: #553040; }
+  .ctrl-block.p2-ctrl .ctrl-key { border-color: #304060; }
+
+  #overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 10, 0.85);
+    backdrop-filter: blur(4px);
+    z-index: 100;
+    pointer-events: auto;
+    transition: opacity 0.3s;
+  }
+  #overlay.hidden { opacity: 0; pointer-events: none; }
+  .menu-card {
+    text-align: center;
+    padding: 40px 60px;
+    border: 2px solid #444;
+    background: rgba(10, 10, 25, 0.9);
+    box-shadow: 0 0 40px rgba(100, 100, 200, 0.3);
+    max-width: 90%;
+  }
+  .menu-title {
+    font-size: 42px;
+    font-weight: bold;
+    letter-spacing: 6px;
+    margin-bottom: 8px;
+    background: linear-gradient(90deg, #ff5060, #ffe060, #40c8ff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 0 10px rgba(255, 150, 100, 0.4));
+  }
+  .menu-sub {
+    font-size: 13px;
+    color: #999;
+    letter-spacing: 3px;
+    margin-bottom: 28px;
+  }
+  .win-title {
+    font-size: 36px;
+    font-weight: bold;
+    letter-spacing: 4px;
+    margin-bottom: 16px;
+    animation: pulse 1s ease infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.6; }
+  }
+  .btn {
+    padding: 12px 36px;
+    font-size: 14px;
+    letter-spacing: 3px;
+    background: linear-gradient(135deg, #3030a0, #6060c0);
+    color: #fff;
+    border: 2px solid #8080ff;
+    cursor: pointer;
+    font-family: inherit;
+    font-weight: bold;
+    transition: all 0.15s;
+    margin: 4px;
+  }
+  .btn:hover {
+    background: linear-gradient(135deg, #4040c0, #8080ff);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 20px rgba(100, 100, 255, 0.4);
+  }
+  .btn.secondary {
+    background: transparent;
+    border-color: #555;
+    color: #aaa;
+  }
+  .btn.secondary:hover {
+    border-color: #888;
+    color: #fff;
+    background: rgba(255,255,255,0.05);
+  }
+  .round-info {
+    font-size: 12px;
+    color: #bbb;
+    letter-spacing: 2px;
+    margin-bottom: 20px;
+  }
+  .score-row {
+    display: flex;
+    justify-content: center;
+    gap: 32px;
+    margin-bottom: 24px;
+    font-size: 16px;
+  }
+  .score-p1 { color: #ff5060; }
+  .score-p2 { color: #40c8ff; }
+</style>
+</head>
+<body>
+
+<div id="game-container">
+  <div id="hud">
+    <div class="hud-side p1">
+      <div class="pilot-name">P1 · 红焰 RED FLARE</div>
+      <div class="hp-bar-wrap"><div class="hp-bar-fill" id="p1-hp" style="width:100%"></div></div>
+      <div class="hp-text" id="p1-hp-text">100 / 100</div>
+      <div class="energy-row" id="p1-energy"></div>
+    </div>
+    <div class="vs-text" id="vs-text">VS</div>
+    <div class="hud-side p2">
+      <div class="pilot-name">P2 · 蓝锋 BLUE EDGE</div>
+      <div class="hp-bar-wrap"><div class="hp-bar-fill" id="p2-hp" style="width:100%"></div></div>
+      <div class="hp-text" id="p2-hp-text">100 / 100</div>
+      <div class="energy-row" id="p2-energy"></div>
+    </div>
+  </div>
+
+  <div id="controls-hint">
+    <div class="ctrl-block p1-ctrl">
+      <div class="ctrl-title" style="color:#ff5060">P1 · 红焰</div>
+      <div class="ctrl-row">
+        <span class="ctrl-label">移动</span>
+        <span class="ctrl-key">W</span>
+        <span class="ctrl-key">A</span>
+        <span class="ctrl-key">D</span>
+        <span class="ctrl-sep">|</span>
+        <span class="ctrl-label">攻击</span><span class="ctrl-key">J</span>
+        <span class="ctrl-label">防御</span><span class="ctrl-key">K</span>
+        <span class="ctrl-label">闪避</span><span class="ctrl-key">L</span>
+      </div>
+    </div>
+    <div class="ctrl-block p2-ctrl">
+      <div class="ctrl-title" style="color:#40c8ff">P2 · 蓝锋</div>
+      <div class="ctrl-row">
+        <span class="ctrl-label">移动</span>
+        <span class="ctrl-key">▲</span>
+        <span class="ctrl-key">◀</span>
+        <span class="ctrl-key">▶</span>
+        <span class="ctrl-sep">|</span>
+        <span class="ctrl-label">攻击</span><span class="ctrl-key">I</span>
+        <span class="ctrl-label">防御</span><span class="ctrl-key">O</span>
+        <span class="ctrl-label">闪避</span><span class="ctrl-key">P</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="overlay">
+    <div class="menu-card" id="menu-card">
+      <div class="menu-title">MECH DUEL</div>
+      <div class="menu-sub">像素机甲对决 · PIXEL MECH BATTLE</div>
+      <div class="round-info" id="round-info">先将对方血量打至 0 获胜 · 最佳 3 局</div>
+      <div class="score-row">
+        <span class="score-p1">P1 胜场: <span id="p1-wins">0</span></span>
+        <span class="score-p2">P2 胜场: <span id="p2-wins">0</span></span>
+      </div>
+      <button class="btn" onclick="startRound()">START BATTLE</button>
+      <button class="btn secondary" onclick="resetMatch()">RESET</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/phaser@3.70.0/dist/phaser.min.js"></script>
+<script>
+(() => {
+  'use strict';
+
+  const W = 960;
+  const H = 540;
+
+  // ============================================================
+  //  SIMULATION LAYER — Pure game logic, no Phaser dependencies
+  // ============================================================
+  const GameState = {
+    p1: null,
+    p2: null,
+    winner: null,
+    roundActive: false,
+    round: 1,
+    wins: { p1: 0, p2: 0 },
+    events: [],
+  };
+
+  const MECH_PRESET = {
+    maxHp: 100,
+    maxEnergy: 5,
+    energyRegenTime: 1200,
+    moveSpeed: 140,
+    dashSpeed: 360,
+    dashDuration: 220,
+    dashCooldown: 1500,
+    attackCooldown: 450,
+    attackDuration: 280,
+    attackRange: 72,
+    attackDamage: 14,
+    attackKnockback: 220,
+    defendReduction: 0.25,
+    defendMovePenalty: 0.45,
+    invincibleAfterHit: 180,
+    weight: 0,
+  };
+
+  function createMech(side, x, y) {
+    return {
+      side,
+      x, y,
+      vx: 0, vy: 0,
+      facing: side === 'p1' ? 1 : -1,
+      hp: MECH_PRESET.maxHp,
+      energy: MECH_PRESET.maxEnergy,
+      state: 'idle',
+      stateTimer: 0,
+      attackCd: 0,
+      dashCd: 0,
+      energyTimer: 0,
+      hitFlash: 0,
+      hurtTimer: 0,
+      onGround: true,
+      width: 42,
+      height: 56,
+      animTime: 0,
+    };
+  }
+
+  function startRound() {
+    GameState.p1 = createMech('p1', 200, 420);
+    GameState.p2 = createMech('p2', 760, 420);
+    GameState.winner = null;
+    GameState.roundActive = true;
+    GameState.events = [];
+    hideOverlay();
+    emitEvent({ type: 'ROUND_START', round: GameState.round });
+  }
+
+  function resetMatch() {
+    GameState.round = 1;
+    GameState.wins = { p1: 0, p2: 0 };
+    GameState.winner = null;
+    GameState.roundActive = false;
+    showMenu('MECH DUEL', '像素机甲对决', '先将对方血量打至 0 获胜 · 最佳 3 局');
+    updateScoreUI();
+  }
+
+  function updateScoreUI() {
+    document.getElementById('p1-wins').textContent = GameState.wins.p1;
+    document.getElementById('p2-wins').textContent = GameState.wins.p2;
+  }
+
+  function emitEvent(evt) {
+    GameState.events.push(evt);
+  }
+
+  function consumeEvents() {
+    const e = GameState.events.slice();
+    GameState.events = [];
+    return e;
+  }
+
+  function getFighter(side) {
+    return side === 'p1' ? GameState.p1 : GameState.p2;
+  }
+  function getOpponent(side) {
+    return side === 'p1' ? GameState.p2 : GameState.p1;
+  }
+
+  function tryAttack(self, opp) {
+    if (self.attackCd > 0) return false;
+    self.state = 'attack';
+    self.stateTimer = MECH_PRESET.attackDuration;
+    self.attackCd = MECH_PRESET.attackCooldown;
+    const hitX = self.x + self.facing * MECH_PRESET.attackRange;
+    const dx = opp.x - hitX;
+    const dy = opp.y - self.y;
+    if (Math.abs(dx) < 36 && Math.abs(dy) < 48) {
+      let dmg = MECH_PRESET.attackDamage;
+      if (opp.state === 'defend') dmg = Math.floor(dmg * MECH_PRESET.defendReduction);
+      opp.hp = Math.max(0, opp.hp - dmg);
+      opp.hurtTimer = 220;
+      opp.hitFlash = 160;
+      opp.vx += self.facing * MECH_PRESET.attackKnockback;
+      opp.vy -= 80;
+      opp.onGround = false;
+      emitEvent({ type: 'HIT', attacker: self.side, target: opp.side, damage: dmg, critical: false });
+      return true;
+    } else {
+      emitEvent({ type: 'MISS', attacker: self.side });
+      return false;
+    }
+  }
+
+  function tryDash(self) {
+    if (self.energy < 2 || self.dashCd > 0) return false;
+    self.energy -= 2;
+    self.dashCd = MECH_PRESET.dashCooldown;
+    self.state = 'dash';
+    self.stateTimer = MECH_PRESET.dashDuration;
+    self.vx = self.facing * MECH_PRESET.dashSpeed;
+    self.vy = -60;
+    self.onGround = false;
+    emitEvent({ type: 'DASH', side: self.side });
+    return true;
+  }
+
+  function doDefend(self) {
+    if (self.state === 'attack' || self.state === 'dash') return false;
+    self.state = 'defend';
+    self.stateTimer = 120;
+    return true;
+  }
+
+  function updateFighter(self, input, opp, dtMs) {
+    if (!self) return;
+    const dt = dtMs / 1000;
+    self.animTime += dtMs;
+
+    if (self.attackCd > 0) self.attackCd -= dtMs;
+    if (self.dashCd > 0) self.dashCd -= dtMs;
+    if (self.hurtTimer > 0) self.hurtTimer -= dtMs;
+    if (self.hitFlash > 0) self.hitFlash -= dtMs;
+
+    self.energyTimer += dtMs;
+    if (self.energyTimer >= MECH_PRESET.energyRegenTime) {
+      self.energyTimer -= MECH_PRESET.energyRegenTime;
+      self.energy = Math.min(MECH_PRESET.maxEnergy, self.energy + 1);
+    }
+
+    let moveX = 0, moveY = 0;
+    const movePenalty = self.state === 'defend' ? MECH_PRESET.defendMovePenalty : 1;
+
+    if (input.left) moveX -= 1;
+    if (input.right) moveX += 1;
+    if (input.up && self.onGround && self.state !== 'defend') {
+      self.vy = -340;
+      self.onGround = false;
+      self.state = 'jump';
+      self.stateTimer = 280;
+    }
+
+    if (moveX !== 0 || moveY !== 0) {
+      self.facing = moveX !== 0 ? (moveX > 0 ? 1 : -1) : self.facing;
+    }
+
+    const accel = self.state === 'dash' ? MECH_PRESET.dashSpeed : MECH_PRESET.moveSpeed * movePenalty;
+
+    if (self.state === 'dash') {
+      self.vx = self.facing * MECH_PRESET.dashSpeed;
+    } else if (self.state !== 'attack' && self.state !== 'jump') {
+      self.vx = moveX * accel;
+    }
+
+    if (input.attackPressed) tryAttack(self, opp);
+    if (input.dashPressed) tryDash(self);
+    if (input.defendPressed) doDefend(self);
+
+    if (self.stateTimer > 0) {
+      self.stateTimer -= dtMs;
+      if (self.stateTimer <= 0) {
+        if (self.state === 'defend') self.state = 'idle';
+        else if (self.state === 'attack') self.state = 'idle';
+        else if (self.state === 'jump' && self.onGround) self.state = 'idle';
+        else if (self.state === 'dash') self.state = 'idle';
+      }
+    } else if (self.state !== 'idle' && self.state !== 'jump') {
+      if (self.state === 'defend') self.state = 'idle';
+      else self.state = 'idle';
+    }
+
+    self.vy += 1100 * dt;
+    self.x += self.vx * dt;
+    self.y += self.vy * dt;
+
+    const groundY = 460;
+    if (self.y >= groundY) {
+      self.y = groundY;
+      self.vy = 0;
+      if (!self.onGround && self.state === 'jump') self.state = 'idle';
+      self.onGround = true;
+    }
+    const minX = 60, maxX = 900;
+    if (self.x < minX) { self.x = minX; self.vx = 0; }
+    if (self.x > maxX) { self.x = maxX; self.vx = 0; }
+
+    // face opponent if idle
+    if (self.state === 'idle' || self.state === 'defend') {
+      self.facing = opp.x >= self.x ? 1 : -1;
+    }
+  }
+
+  function checkRoundEnd() {
+    if (!GameState.roundActive) return;
+    if (GameState.p1.hp <= 0 || GameState.p2.hp <= 0) {
+      GameState.roundActive = false;
+      if (GameState.p1.hp <= 0 && GameState.p2.hp <= 0) {
+        GameState.winner = GameState.p1.hp >= GameState.p2.hp ? 'p1' : 'p2';
+      } else if (GameState.p1.hp <= 0) GameState.winner = 'p2';
+      else GameState.winner = 'p1';
+
+      GameState.wins[GameState.winner]++;
+      updateScoreUI();
+      emitEvent({ type: 'ROUND_END', winner: GameState.winner });
+    }
+  }
+
+  function stepGame(inputP1, inputP2, dtMs) {
+    if (!GameState.roundActive) return consumeEvents();
+    updateFighter(GameState.p1, inputP1, GameState.p2, dtMs);
+    updateFighter(GameState.p2, inputP2, GameState.p1, dtMs);
+
+    // prevent overlap
+    const p1 = GameState.p1, p2 = GameState.p2;
+    const dx = p2.x - p1.x;
+    const minDist = 44;
+    if (Math.abs(dx) < minDist && Math.abs(p1.y - p2.y) < 30) {
+      const push = (minDist - Math.abs(dx)) / 2;
+      const dir = dx >= 0 ? 1 : -1;
+      p1.x -= dir * push;
+      p2.x += dir * push;
+      p1.x = Math.max(60, Math.min(900, p1.x));
+      p2.x = Math.max(60, Math.min(900, p2.x));
+    }
+
+    checkRoundEnd();
+    return consumeEvents();
+  }
+
+  window.__game = { startRound, resetMatch, getState: () => GameState };
+
+  // ============================================================
+  //  INPUT
+  // ============================================================
+  const Input = {
+    keys: {},
+    justPressed: {},
+  };
+  window.addEventListener('keydown', e => {
+    const k = e.key.toLowerCase();
+    if (!Input.keys[k]) Input.justPressed[k] = true;
+    Input.keys[k] = true;
+    if (['w','a','d','j','k','l','i','o','p','arrowup','arrowleft','arrowright'].includes(k)) {
+      e.preventDefault();
+    }
+  });
+  window.addEventListener('keyup', e => {
+    Input.keys[e.key.toLowerCase()] = false;
+  });
+
+  function getP1Input() {
+    return {
+      left: !!Input.keys['a'],
+      right: !!Input.keys['d'],
+      up: !!Input.keys['w'],
+      down: false,
+      attackPressed: !!Input.justPressed['j'],
+      defendPressed: !!Input.justPressed['k'],
+      dashPressed: !!Input.justPressed['l'],
+    };
+  }
+  function getP2Input() {
+    return {
+      left: !!Input.keys['arrowleft'],
+      right: !!Input.keys['arrowright'],
+      up: !!Input.keys['arrowup'],
+      down: false,
+      attackPressed: !!Input.justPressed['i'],
+      defendPressed: !!Input.justPressed['o'],
+      dashPressed: !!Input.justPressed['p'],
+    };
+  }
+  function clearFrameInput() {
+    Input.justPressed = {};
+  }
+
+  // ============================================================
+  //  RENDERER — Phaser scene that renders simulation state
+  // ============================================================
+  class BattleScene extends Phaser.Scene {
+    constructor() { super('Battle'); }
+
+    preload() {}
+
+    create() {
+      this.cameras.main.setBackgroundColor('#0a0a14');
+
+      this.add.rectangle(W/2, H/2, W, H, 0x0a0a14).setScrollFactor(0);
+
+      // Parallax starfield
+      this.starsFar = [];
+      this.starsNear = [];
+      for (let i = 0; i < 80; i++) {
+        const s = this.add.circle(
+          Phaser.Math.Between(0, W),
+          Phaser.Math.Between(0, H - 80),
+          Phaser.Math.Between(1, 1.5),
+          0x404060,
+          Phaser.Math.FloatBetween(0.3, 0.8)
+        );
+        this.starsFar.push(s);
+      }
+      for (let i = 0; i < 40; i++) {
+        const s = this.add.circle(
+          Phaser.Math.Between(0, W),
+          Phaser.Math.Between(0, H - 80),
+          Phaser.Math.Between(1.5, 2.5),
+          0x7070a0,
+          Phaser.Math.FloatBetween(0.5, 1)
+        );
+        this.starsNear.push(s);
+      }
+
+      // Distant city silhouette
+      const cityColors = [0x1a1a30, 0x202040];
+      this.drawCity(0, 330, W, 110, cityColors[0]);
+      this.drawCity(30, 360, W, 90, cityColors[1]);
+
+      // Ground
+      this.drawGround();
+
+      // Energy orbs along bottom
+      for (let i = 0; i < 18; i++) {
+        const x = (i / 18) * W;
+        this.add.rectangle(x, 520, 2, 10, 0x6060a0, 0.4);
+      }
+
+      // Fighter graphics containers
+      this.p1Gfx = this.add.container(0, 0);
+      this.p2Gfx = this.add.container(0, 0);
+      this.p1Extras = this.add.container(0, 0);
+      this.p2Extras = this.add.container(0, 0);
+
+      this.drawMech(this.p1Gfx, 'p1');
+      this.drawMech(this.p2Gfx, 'p2');
+
+      // Combat FX
+      this.fxLayer = this.add.container(0, 0);
+      this.cameraShake = 0;
+    }
+
+    drawCity(offsetY, startY, width, height, color) {
+      const g = this.add.graphics();
+      g.fillStyle(color, 1);
+      let x = 0;
+      while (x < width + 40) {
+        const w = Phaser.Math.Between(30, 70);
+        const h = Phaser.Math.Between(30, height);
+        g.fillRect(x, startY + offsetY + (height - h), w, h);
+        // windows
+        g.fillStyle(0xffb060, 0.4);
+        for (let wy = startY + offsetY + (height - h) + 6; wy < startY + offsetY + height - 6; wy += 8) {
+          for (let wx = x + 4; wx < x + w - 4; wx += 8) {
+            if (Math.random() > 0.5) g.fillRect(wx, wy, 3, 3);
+          }
+        }
+        g.fillStyle(color, 1);
+        x += w + Phaser.Math.Between(2, 8);
+      }
+    }
+
+    drawGround() {
+      const g = this.add.graphics();
+      g.fillStyle(0x181830, 1);
+      g.fillRect(0, 460, W, 80);
+      g.fillStyle(0x22223a, 1);
+      for (let x = 0; x < W; x += 6) {
+        g.fillRect(x, 460, 3, 2);
+      }
+      g.fillStyle(0x0a0a1a, 1);
+      g.fillRect(0, 472, W, 2);
+      // grid lines
+      g.lineStyle(1, 0x2a2a45, 0.4);
+      for (let x = 0; x < W; x += 40) {
+        g.beginPath();
+        g.moveTo(x, 474);
+        g.lineTo(x, 540);
+        g.strokePath();
+      }
+    }
+
+    drawMech(container, side) {
+      const baseColor = side === 'p1' ? 0xff4050 : 0x40a0ff;
+      const accentColor = side === 'p1' ? 0xffa040 : 0x80e0ff;
+      const darkColor = side === 'p1' ? 0x801020 : 0x104080;
+
+      const g = this.add.graphics();
+
+      // Shadow at feet
+      const shadow = this.add.ellipse(0, 4, 36, 8, 0x000000, 0.5);
+
+      // Legs (pixel style)
+      const legOffset = this.add.graphics();
+      legOffset.y = -10;
+
+      // Left leg
+      g.fillStyle(darkColor, 1);
+      g.fillRect(-14, -48, 10, 32);
+      g.fillStyle(baseColor, 1);
+      g.fillRect(-12, -46, 6, 28);
+      // Left foot
+      g.fillStyle(0x202030, 1);
+      g.fillRect(-16, -18, 14, 6);
+
+      // Right leg
+      g.fillStyle(darkColor, 1);
+      g.fillRect(4, -48, 10, 32);
+      g.fillStyle(baseColor, 1);
+      g.fillRect(6, -46, 6, 28);
+      g.fillStyle(0x202030, 1);
+      g.fillRect(2, -18, 14, 6);
+
+      // Torso
+      g.fillStyle(darkColor, 1);
+      g.fillRect(-18, -68, 36, 28);
+      g.fillStyle(baseColor, 1);
+      g.fillRect(-16, -66, 32, 24);
+
+      // Chest core / reactor
+      g.fillStyle(accentColor, 1);
+      g.fillRect(-6, -58, 12, 12);
+      g.fillStyle(0xffffff, 1);
+      g.fillRect(-3, -55, 6, 6);
+
+      // Shoulders
+      g.fillStyle(darkColor, 1);
+      g.fillRect(-22, -70, 8, 14);
+      g.fillRect(14, -70, 8, 14);
+      g.fillStyle(baseColor, 1);
+      g.fillRect(-20, -68, 4, 10);
+      g.fillRect(16, -68, 4, 10);
+
+      // Arms
+      g.fillStyle(darkColor, 1);
+      g.fillRect(-24, -56, 8, 20);
+      g.fillRect(16, -56, 8, 20);
+      g.fillStyle(baseColor, 1);
+      g.fillRect(-22, -54, 4, 16);
+      g.fillRect(18, -54, 4, 16);
+
+      // Fists / weapons
+      g.fillStyle(0x303050, 1);
+      g.fillRect(-26, -38, 12, 10);
+      g.fillRect(14, -38, 12, 10);
+      g.fillStyle(accentColor, 1);
+      g.fillRect(-24, -36, 8, 4);
+      g.fillRect(16, -36, 8, 4);
+
+      // Head / visor
+      g.fillStyle(darkColor, 1);
+      g.fillRect(-12, -84, 24, 18);
+      g.fillStyle(baseColor, 1);
+      g.fillRect(-10, -82, 20, 14);
+
+      // Visor
+      g.fillStyle(accentColor, 1);
+      g.fillRect(-8, -78, 16, 6);
+      g.fillStyle(0xffffff, 0.9);
+      g.fillRect(-6, -77, 4, 3);
+      g.fillRect(2, -77, 4, 3);
+
+      // Antenna
+      g.fillStyle(0x505070, 1);
+      g.fillRect(-2, -92, 2, 10);
+      g.fillStyle(accentColor, 1);
+      g.fillRect(-3, -94, 4, 3);
+
+      container.add([shadow, g]);
+      container.g = g;
+      container.shadow = shadow;
+      container.setSize(42, 94);
+    }
+
+    update(time, delta) {
+      const dt = Math.min(delta, 50);
+
+      if (!GameState.p1 || !GameState.p2) {
+        // waiting for match to start; still process hover animations
+        return;
+      }
+
+      const inputP1 = getP1Input();
+      const inputP2 = getP2Input();
+      const events = stepGame(inputP1, inputP2, dt);
+      clearFrameInput();
+
+      this.updateFighterVisuals(this.p1Gfx, GameState.p1);
+      this.updateFighterVisuals(this.p2Gfx, GameState.p2);
+
+      // face flip
+      this.p1Gfx.setScale(GameState.p1.facing === 1 ? 1 : -1, 1);
+      this.p2Gfx.setScale(GameState.p2.facing === 1 ? 1 : -1, 1);
+
+      this.processEvents(events);
+      this.updateHUD();
+
+      if (this.cameraShake > 0) {
+        this.cameraShake -= dt;
+        this.cameras.main.shake(80, 0.005);
+      }
+    }
+
+    updateFighterVisuals(container, f) {
+      if (!f) return;
+      container.setPosition(f.x, f.y);
+
+      const bobY = (f.state === 'idle' || f.state === 'defend')
+        ? Math.sin(f.animTime * 0.006) * 1.5
+        : 0;
+      if (container.g) container.g.y = bobY;
+
+      // Leg sway when walking
+      const walkT = f.animTime * 0.01;
+      if (f.state === 'idle') {
+        container.setScale(f.facing === 1 ? 1 : -1, 1);
+      }
+
+      // Hit flash
+      if (container.g) {
+        if (f.hitFlash > 0) {
+          container.g.setAlpha(0.4 + 0.6 * Math.sin(f.animTime * 0.05));
+        } else {
+          container.g.setAlpha(1);
+        }
+      }
+
+      // Attack pose: raise arm
+      if (container.g && f.state === 'attack') {
+        const t = 1 - (f.stateTimer / MECH_PRESET.attackDuration);
+        container.g.clear();
+        this.drawMechAttack(container.g, f.side, t);
+      } else if (container.g) {
+        const side = f.side;
+        // redraw default pose
+        container.g.clear();
+        this.drawMechIdle(container.g, side, f.state, f.animTime);
+      }
+
+      // Defense shield visual
+      if (f.state === 'defend') {
+        this.showDefense(container, f);
+      } else {
+        this.hideDefense(container);
+      }
+
+      // Trail for dash
+      if (f.state === 'dash' && !container.dashTrail) {
+        container.dashTrail = true;
+      }
+      if (f.state !== 'dash') container.dashTrail = false;
+    }
+
+    drawMechIdle(g, side, state, t) {
+      const baseColor = side === 'p1' ? 0xff4050 : 0x40a0ff;
+      const accentColor = side === 'p1' ? 0xffa040 : 0x80e0ff;
+      const darkColor = side === 'p1' ? 0x801020 : 0x104080;
+
+      const bob = Math.sin(t * 0.006) * 1.5;
+
+      // Legs
+      g.fillStyle(darkColor, 1);
+      g.fillRect(-14, -48, 10, 32);
+      g.fillRect(4, -48, 10, 32);
+      g.fillStyle(baseColor, 1);
+      g.fillRect(-12, -46, 6, 28);
+      g.fillRect(6, -46, 6, 28);
+      g.fillStyle(0x202030, 1);
+      g.fillRect(-16, -18, 14, 6);
+      g.fillRect(2, -18, 14, 6);
+
+      // Torso
+      g.fillStyle(darkColor, 1);
+      g.fillRect(-18, -68 + bob, 36, 28);
+      g.fillStyle(baseColor, 1);
+      g.fillRect(-16, -66 + bob, 32, 24);
+
+      // Chest core (glow pulse)
+      const pulse = 0.7 + 0.3 * Math.sin(t * 0.01);
+      g.fillStyle(accentColor, pulse);
+      g.fillRect(-6, -58 + bob, 12, 12);
+      g.fillStyle(0xffffff, 1);
+      g.fillRect(-3, -55 + bob, 6, 6);
+
+      // Shoulders
+      g.fillStyle(darkColor, 1);
+      g.fillRect(-22, -70 + bob, 8, 14);
+      g.fillRect(14, -70 + bob, 8, 14);
+      g.fillStyle(baseColor, 1);
+      g.fillRect(-20, -68 + bob, 4, 10);
+      g.fillRect(16, -68 + bob, 4, 10);
+
+      // Arms
+      g.fillStyle(darkColor, 1);
+      g.fillRect(-24, -56 + bob, 8, 20);
+      g.fillRect(16, -56 + bob, 8, 20);
+      g.fillStyle(baseColor, 1);
+      g.fillRect(-22, -54 + bob, 4, 16);
+      g.fillRect(18, -54 + bob, 4, 16);
+
+      // Fists
+      g.fillStyle(0x303050, 1);
+      g.fillRect(-26, -38 + bob, 12, 10);
+      g.fillRect(14, -38 + bob, 12, 10);
+      g.fillStyle(accentColor, 1);
+      g.fillRect(-24, -36 + bob, 8, 4);
+      g.fillRect(16, -36 + bob, 8, 4);
+
+      // Head
+      g.fillStyle(darkColor, 1);
+      g.fillRect(-12, -84 + bob, 24, 18);
+      g.fillStyle(baseColor, 1);
+      g.fillRect(-10, -82 + bob, 20, 14);
+      g.fillStyle(accentColor, 1);
+      g.fillRect(-8, -78 + bob, 16, 6);
+      g.fillStyle(0xffffff, 0.9);
+      g.fillRect(-6, -77 + bob, 4, 3);
+      g.fillRect(2, -77 + bob, 4, 3);
+      g.fillStyle(0x505070, 1);
+      g.fillRect(-2, -92 + bob, 2, 10);
+      g.fillStyle(accentColor, 1);
+      g.fillRect(-3, -94 + bob, 4, 3);
+    }
+
+    drawMechAttack(g, side, progress) {
+      const baseColor = side === 'p1' ? 0xff4050 : 0x40a0ff;
+      const accentColor = side === 'p1' ? 0xffa040 : 0x80e0ff;
+      const darkColor = side === 'p1' ? 0x801020 : 0x104080;
+
+      const extend = progress < 0.4 ? progress * 2.5 : 1 - (progress - 0.4) * 1.2;
+      const armExtend = extend * 18;
+
+      g.fillStyle(darkColor, 1);
+      g.fillRect(-14, -48, 10, 32);
+      g.fillRect(4, -48, 10, 32);
+      g.fillStyle(baseColor, 1);
+      g.fillRect(-12, -46, 6, 28);
+      g.fillRect(6, -46, 6, 28);
+      g.fillStyle(0x202030, 1);
+      g.fillRect(-16, -18, 14, 6);
+      g.fillRect(2, -18, 14, 6);
+
+      g.fillStyle(darkColor, 1);
+      g.fillRect(-18, -68, 36, 28);
+      g.fillStyle(baseColor, 1);
+      g.fillRect(-16, -66, 32, 24);
+      g.fillStyle(accentColor, 1);
+      g.fillRect(-6, -58, 12, 12);
+      g.fillStyle(0xffffff, 1);
+      g.fillRect(-3, -55, 6, 6);
+
+      g.fillStyle(darkColor, 1);
+      g.fillRect(-22, -70, 8, 14);
+      g.fillRect(14, -70, 8, 14);
+      g.fillStyle(baseColor, 1);
+      g.fillRect(-20, -68, 4, 10);
+      g.fillRect(16, -68, 4, 10);
+
+      // Extended arm (attacking)
+      g.fillStyle(darkColor, 1);
+      g.fillRect(-24 - armExtend, -56, 8, 20);
+      g.fillStyle(baseColor, 1);
+      g.fillRect(-22 - armExtend, -54, 4, 16);
+      // Fist extended
+      g.fillStyle(0x505080, 1);
+      g.fillRect(-26 - armExtend * 1.3, -42, 16, 14);
+      g.fillStyle(accentColor, 1);
+      g.fillRect(-24 - armExtend * 1.3, -40, 12, 8);
+      // Energy slash
+      if (progress > 0.3 && progress < 0.7) {
+        g.fillStyle(0xffffff, 0.8);
+        g.fillRect(-28 - armExtend * 1.5, -38, 4, 12);
+        g.fillStyle(accentColor, 0.6);
+        g.fillRect(-30 - armExtend * 1.5, -42, 3, 18);
+      }
+
+      g.fillStyle(darkColor, 1);
+      g.fillRect(16, -56, 8, 20);
+      g.fillStyle(baseColor, 1);
+      g.fillRect(18, -54, 4, 16);
+      g.fillStyle(0x303050, 1);
+      g.fillRect(14, -38, 12, 10);
+
+      g.fillStyle(darkColor, 1);
+      g.fillRect(-12, -84, 24, 18);
+      g.fillStyle(baseColor, 1);
+      g.fillRect(-10, -82, 20, 14);
+      g.fillStyle(accentColor, 1);
+      g.fillRect(-8, -78, 16, 6);
+      g.fillStyle(0xffffff, 0.9);
+      g.fillRect(-6, -77, 4, 3);
+      g.fillRect(2, -77, 4, 3);
+      g.fillStyle(0x505070, 1);
+      g.fillRect(-2, -92, 2, 10);
+      g.fillStyle(accentColor, 1);
+      g.fillRect(-3, -94, 4, 3);
+    }
+
+    showDefense(container, f) {
+      if (!container.shieldGfx) {
+        container.shieldGfx = this.add.graphics();
+        container.add(container.shieldGfx);
+      }
+      const g = container.shieldGfx;
+      g.clear();
+      const pulse = 0.7 + 0.3 * Math.sin(f.animTime * 0.02);
+      g.fillStyle(0x60c0ff, 0.15 * pulse);
+      g.fillRect(-28, -92, 56, 90);
+      g.lineStyle(2, 0x80e0ff, pulse);
+      g.strokeRect(-28, -92, 56, 90);
+      g.lineStyle(1, 0xffffff, pulse * 0.6);
+      g.strokeRect(-24, -88, 48, 82);
+      // hex pattern
+      g.fillStyle(0x80e0ff, pulse * 0.3);
+      for (let y = -86; y < -10; y += 14) {
+        for (let x = -24; x < 24; x += 12) {
+          g.fillRect(x + (y % 28 === 0 ? 0 : 6), y, 3, 3);
+        }
+      }
+    }
+
+    hideDefense(container) {
+      if (container.shieldGfx) {
+        container.shieldGfx.clear();
+      }
+    }
+
+    processEvents(events) {
+      for (const evt of events) {
+        if (evt.type === 'HIT') {
+          this.spawnHitEffect(evt.target);
+          this.cameraShake = 200;
+          this.time.delayedCall(600, () => { this.cameraShake = 0; });
+        } else if (evt.type === 'MISS') {
+          this.spawnMissEffect(evt.attacker);
+        } else if (evt.type === 'DASH') {
+          this.spawnDashTrail(evt.side);
+        } else if (evt.type === 'ROUND_END') {
+          this.time.delayedCall(1500, () => {
+            showWinner(evt.winner);
+          });
+        } else if (evt.type === 'ROUND_START') {
+          this.cameras.main.fadeIn(300, 0, 0, 0);
+        }
+      }
+    }
+
+    spawnHitEffect(side) {
+      const fighter = side === 'p1' ? GameState.p1 : GameState.p2;
+      const g = this.add.graphics();
+      g.setPosition(fighter.x, fighter.y - 40);
+      this.tweens.add({
+        targets: g,
+        duration: 250,
+        onStart: () => {
+          g.fillStyle(0xffffff, 0.9);
+          g.fillRect(-10, -10, 20, 20);
+          g.fillStyle(0xffe060, 0.8);
+          g.fillRect(-14, -14, 28, 28);
+          g.lineStyle(3, 0xff6030, 0.9);
+          g.strokeCircle(0, 0, 20);
+        },
+        onComplete: () => g.destroy(),
+      });
+      this.tweens.add({
+        targets: g,
+        x: fighter.x + (fighter.x > 480 ? -30 : 30),
+        y: fighter.y - 50,
+        alpha: 0,
+        duration: 250,
+        onComplete: () => g.destroy(),
+      });
+
+      // damage number
+      const dmg = this.add.text(fighter.x, fighter.y - 60, '-', {
+        fontFamily: 'Courier New',
+        fontSize: '18px',
+        color: '#ff5050',
+        fontStyle: 'bold',
+        stroke: '#000000',
+        strokeThickness: 3,
+      });
+      dmg.setText(`-${MECH_PRESET.attackDamage}`);
+      this.tweens.add({
+        targets: dmg,
+        y: fighter.y - 100,
+        alpha: 0,
+        duration: 700,
+        onComplete: () => dmg.destroy(),
+      });
+    }
+
+    spawnMissEffect(side) {
+      const fighter = side === 'p1' ? GameState.p1 : GameState.p2;
+      const txt = this.add.text(fighter.x, fighter.y - 80, 'MISS', {
+        fontFamily: 'Courier New',
+        fontSize: '14px',
+        color: '#888888',
+        stroke: '#000000',
+        strokeThickness: 3,
+      });
+      this.tweens.add({
+        targets: txt,
+        y: fighter.y - 100,
+        alpha: 0,
+        duration: 500,
+        onComplete: () => txt.destroy(),
+      });
+    }
+
+    spawnDashTrail(side) {
+      const fighter = side === 'p1' ? GameState.p1 : GameState.p2;
+      const color = side === 'p1' ? 0xff5050 : 0x5080ff;
+      for (let i = 0; i < 5; i++) {
+        const trail = this.add.graphics();
+        trail.setPosition(fighter.x, fighter.y - 40);
+        trail.setAlpha(0.6);
+        trail.fillStyle(color, 0.5);
+        trail.fillRect(-20, -50, 40, 60);
+        this.tweens.add({
+          targets: trail,
+          x: fighter.x - fighter.facing * (i + 1) * 15,
+          alpha: 0,
+          duration: 400 + i * 80,
+          onComplete: () => trail.destroy(),
+        });
+      }
+    }
+
+    updateHUD() {
+      const p1 = GameState.p1, p2 = GameState.p2;
+      if (!p1 || !p2) return;
+
+      const p1HpPct = (p1.hp / MECH_PRESET.maxHp) * 100;
+      const p2HpPct = (p2.hp / MECH_PRESET.maxHp) * 100;
+      document.getElementById('p1-hp').style.width = p1HpPct + '%';
+      document.getElementById('p2-hp').style.width = p2HpPct + '%';
+      document.getElementById('p1-hp-text').textContent = `${p1.hp} / ${MECH_PRESET.maxHp}`;
+      document.getElementById('p2-hp-text').textContent = `${p2.hp} / ${MECH_PRESET.maxHp}`;
+
+      this.updateEnergyUI('p1-energy', p1.energy);
+      this.updateEnergyUI('p2-energy', p2.energy);
+    }
+
+    updateEnergyUI(id, energy) {
+      const container = document.getElementById(id);
+      const existingCount = container.children.length;
+      if (existingCount !== MECH_PRESET.maxEnergy) {
+        container.innerHTML = '';
+        for (let i = 0; i < MECH_PRESET.maxEnergy; i++) {
+          const cell = document.createElement('div');
+          cell.className = 'energy-cell';
+          container.appendChild(cell);
+        }
+      }
+      const cells = container.children;
+      for (let i = 0; i < MECH_PRESET.maxEnergy; i++) {
+        cells[i].classList.toggle('filled', i < energy);
+      }
+    }
+  }
+
+  // ============================================================
+  //  OVERLAY / MENU UI
+  // ============================================================
+  function showMenu(title, sub, info) {
+    const card = document.getElementById('menu-card');
+    card.style.display = 'block';
+    document.querySelector('#menu-card .menu-title').textContent = title;
+    document.querySelector('#menu-card .menu-sub').textContent = sub;
+    document.getElementById('round-info').textContent = info;
+    document.getElementById('overlay').classList.remove('hidden');
+    updateScoreUI();
+  }
+  function hideOverlay() {
+    document.getElementById('overlay').classList.add('hidden');
+  }
+
+  function showWinner(winner) {
+    const card = document.getElementById('menu-card');
+    const titleEl = document.querySelector('#menu-card .menu-title');
+    const subEl = document.querySelector('#menu-card .menu-sub');
+    const infoEl = document.getElementById('round-info');
+
+    titleEl.textContent = winner === 'p1' ? 'P1 WIN!' : 'P2 WIN!';
+    titleEl.style.color = winner === 'p1' ? '#ff5060' : '#40c8ff';
+    titleEl.style.webkitBackgroundClip = 'text';
+    titleEl.style.background = 'none';
+
+    subEl.textContent = 'ROUND ' + GameState.round + ' COMPLETE';
+    GameState.round++;
+
+    const winsP1 = GameState.wins.p1;
+    const winsP2 = GameState.wins.p2;
+
+    if (winsP1 >= 2 || winsP2 >= 2) {
+      const champion = winsP1 > winsP2 ? 'P1' : 'P2';
+      infoEl.textContent = champion + ' 获得总冠军！点击 CONTINUE 重新开始';
+      document.querySelector('#menu-card .btn').textContent = 'NEXT MATCH';
+      if (winsP1 >= 2 && winsP2 >= 2) {
+        infoEl.textContent = '平局！点击 CONTINUE 继续';
+      }
+      document.querySelector('#menu-card .btn').onclick = () => {
+        resetMatch();
+      };
+    } else {
+      infoEl.textContent = `第 ${GameState.round - 1} 局结束 · 先得 2 胜者夺冠`;
+      document.querySelector('#menu-card .btn').textContent = 'CONTINUE';
+      document.querySelector('#menu-card .btn').onclick = () => {
+        startRound();
+      };
+    }
+
+    document.getElementById('overlay').classList.remove('hidden');
+    updateScoreUI();
+  }
+
+  window.startRound = startRound;
+  window.resetMatch = resetMatch;
+
+  // ============================================================
+  //  BOOT
+  // ============================================================
+  const config = {
+    type: Phaser.AUTO,
+    width: W,
+    height: H,
+    parent: 'game-container',
+    backgroundColor: '#0a0a14',
+    scale: {
+      mode: Phaser.Scale.FIT,
+      autoCenter: Phaser.Scale.CENTER_BOTH,
+    },
+    pixelArt: true,
+    scene: [BattleScene],
+    fps: 60,
+    render: {
+      pixelArt: true,
+      antialias: false,
+    },
+  };
+  const game = new Phaser.Game(config);
+
+  // Keep canvas crisp and centered
+  function positionCanvas() {
+    const canvas = document.querySelector('canvas');
+    if (!canvas) return;
+    canvas.style.margin = 'auto';
+  }
+  setTimeout(positionCanvas, 200);
+})();
+</script>
+
+</body>
+</html>
