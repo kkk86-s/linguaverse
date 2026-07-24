@@ -3,595 +3,1596 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>笔记</title>
+<title>LinguaVerse - 多语种沉浸式学习平台</title>
 <style>
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+/* ========== CSS Reset & Variables ========== */
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --primary:#6C5CE7;--primary-light:#A29BFE;--primary-dark:#5A4BD1;
+  --secondary:#00CEC9;--accent:#FDCB6E;--accent2:#E17055;
+  --success:#00B894;--danger:#D63031;--warning:#FDCB6E;
+  --bg:#0F0F1A;--bg2:#1A1A2E;--bg3:#25254A;--bg4:#30305A;
+  --text:#E8E8F0;--text2:#A0A0C0;--text3:#6C6C90;
+  --card:rgba(30,30,60,0.85);--card-border:rgba(108,92,231,0.2);
+  --glass:rgba(255,255,255,0.05);--glass2:rgba(255,255,255,0.08);
+  --radius:16px;--radius-sm:10px;--radius-xs:6px;
+  --shadow:0 8px 32px rgba(0,0,0,0.3);--shadow-sm:0 4px 12px rgba(0,0,0,0.2);
+  --transition:all 0.3s cubic-bezier(0.4,0,0.2,1);
+  --font:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;
+}
+html{scroll-behavior:smooth;font-size:16px}
+body{font-family:var(--font);background:var(--bg);color:var(--text);line-height:1.6;overflow-x:hidden;min-height:100vh}
+a{text-decoration:none;color:inherit}
+button{font-family:var(--font);cursor:pointer;border:none;outline:none}
+input,textarea,select{font-family:var(--font);outline:none;border:none}
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:var(--bg2)}
+::-webkit-scrollbar-thumb{background:var(--primary);border-radius:3px}
 
-  :root {
-    --c-bg-app:        #f4f6fb;
-    --c-bg-sidebar:    #edf0f8;
-    --c-bg-editor:     #fafbfd;
-    --c-border:        #dce0ea;
-    --c-text:          #1e2030;
-    --c-text-muted:    #6b7086;
-    --c-text-faint:    #a0a5bb;
-    --c-accent:        #4f46e5;
-    --c-accent-light:  #818cf8;
-    --c-accent-dim:    #3730a3;
-    --c-accent-glow:   rgba(79,70,229,.18);
-    --c-danger:        #e85d5d;
-    --c-danger-dim:    #c93636;
-    --c-hover:         #e2e6f0;
-    --c-active:        #dbe0ee;
-    --c-active-bar:    #4f46e5;
-    --c-tag-pink:      #f472b6;
-    --c-tag-pink-bg:   #fce7f3;
-    --c-tag-amber:     #f59e0b;
-    --c-tag-amber-bg:  #fef3c7;
-    --c-tag-green:     #10b981;
-    --c-tag-green-bg:  #d1fae5;
-    --c-tag-blue:      #3b82f6;
-    --c-tag-blue-bg:   #dbeafe;
-    --c-tag-purple:    #8b5cf6;
-    --c-tag-purple-bg: #ede9fe;
-    --font-mono: "Cascadia Code", "Fira Code", "JetBrains Mono", "Consolas", monospace;
-    --radius-sm: 6px;
-    --radius-md: 8px;
-    --radius-lg: 12px;
-    --shadow-sm: 0 1px 3px rgba(0,0,0,.04);
-    --shadow-md: 0 2px 10px rgba(0,0,0,.06);
-    --shadow-lg: 0 4px 20px rgba(0,0,0,.08);
-    --transition: .18s cubic-bezier(.4,0,.2,1);
-  }
+/* ========== Animations ========== */
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.5}}
+@keyframes slideUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+@keyframes slideIn{from{opacity:0;transform:translateX(-20px)}to{opacity:1;transform:translateX(0)}}
+@keyframes scaleIn{from{opacity:0;transform:scale(0.9)}to{opacity:1;transform:scale(1)}}
+@keyframes glow{0%,100%{box-shadow:0 0 5px var(--primary)}50%{box-shadow:0 0 20px var(--primary),0 0 40px var(--primary-light)}}
+@keyframes progress{from{width:0}}
+@keyframes confetti{0%{transform:translateY(0) rotate(0);opacity:1}100%{transform:translateY(100vh) rotate(720deg);opacity:0}}
+@keyframes ripple{to{transform:scale(4);opacity:0}}
+@keyframes gradientShift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+@keyframes shake{0%,100%{transform:translateX(0)}10%,30%,50%,70%,90%{transform:translateX(-4px)}20%,40%,60%,80%{transform:translateX(4px)}}
+.animate-in{animation:slideUp 0.5s ease forwards}
+.animate-scale{animation:scaleIn 0.3s ease forwards}
 
-  html, body {
-    height: 100%;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans SC", sans-serif;
-    background: var(--c-bg-app);
-    color: var(--c-text);
-    -webkit-font-smoothing: antialiased;
-  }
-  body { display: flex; }
+/* ========== Background Particles ========== */
+#particles-canvas{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:0.4}
 
-  /* ===== 左侧栏 ===== */
-  .sidebar {
-    width: 280px; min-width: 200px;
-    background: var(--c-bg-sidebar);
-    border-right: 1px solid var(--c-border);
-    display: flex; flex-direction: column; height: 100vh;
-    position: relative; z-index: 2;
-  }
+/* ========== Navigation ========== */
+.nav{position:fixed;top:0;left:0;right:0;z-index:1000;padding:0 2rem;height:64px;display:flex;align-items:center;justify-content:space-between;background:rgba(15,15,26,0.9);backdrop-filter:blur(20px);border-bottom:1px solid var(--card-border);transition:var(--transition)}
+.nav-logo{font-size:1.5rem;font-weight:800;background:linear-gradient(135deg,var(--primary),var(--secondary));-webkit-background-clip:text;-webkit-text-fill-color:transparent;display:flex;align-items:center;gap:8px}
+.nav-logo svg{width:32px;height:32px}
+.nav-links{display:flex;gap:4px;align-items:center}
+.nav-link{padding:8px 16px;border-radius:var(--radius-xs);color:var(--text2);font-size:0.9rem;font-weight:500;transition:var(--transition);position:relative;overflow:hidden}
+.nav-link:hover,.nav-link.active{color:var(--text);background:var(--glass2)}
+.nav-link.active::after{content:'';position:absolute;bottom:2px;left:50%;transform:translateX(-50%);width:20px;height:2px;background:var(--primary);border-radius:1px}
+.nav-right{display:flex;align-items:center;gap:12px}
+.nav-avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--secondary));display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.85rem;cursor:pointer;transition:var(--transition)}
+.nav-avatar:hover{transform:scale(1.1);box-shadow:0 0 15px var(--primary)}
+.btn-login{padding:8px 20px;border-radius:var(--radius-xs);background:transparent;color:var(--text2);font-size:0.85rem;font-weight:500;transition:var(--transition)}
+.btn-login:hover{color:var(--text)}
+.btn-register{padding:8px 20px;border-radius:var(--radius-xs);background:linear-gradient(135deg,var(--primary),var(--primary-light));color:#fff;font-size:0.85rem;font-weight:600;transition:var(--transition);box-shadow:0 4px 15px rgba(108,92,231,0.3)}
+.btn-register:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(108,92,231,0.4)}
 
-  .sidebar-header {
-    padding: 22px 18px 18px;
-    display: flex; align-items: center; gap: 10px;
-    border-bottom: 1px solid var(--c-border);
-    user-select: none;
-    background: linear-gradient(180deg, #f4f6fb 0%, #eef1f8 100%);
-  }
-  .sidebar-header .app-logo {
-    display: flex; align-items: center; gap: 10px;
-  }
-  .sidebar-header .app-icon {
-    width: 32px; height: 32px; border-radius: 10px;
-    background: linear-gradient(135deg, var(--c-accent) 0%, #7c3aed 100%);
-    display: flex; align-items: center; justify-content: center;
-    flex-shrink: 0;
-    box-shadow: 0 3px 10px var(--c-accent-glow);
-  }
-  .sidebar-header .app-icon svg { width: 17px; height: 17px; }
-  .sidebar-header h1 {
-    font-size: 18px; font-weight: 700; color: var(--c-text);
-    letter-spacing: -.01em; display: flex; align-items: baseline; gap: 4px;
-  }
-  .sidebar-header .note-count {
-    font-size: 12px; color: var(--c-text-faint); font-weight: 500;
-  }
+/* ========== Page Container ========== */
+.page{display:none;min-height:100vh;padding-top:64px;position:relative;z-index:1}
+.page.active{display:block}
 
-  .sidebar-header .btn-new {
-    margin-left: auto; width: 36px; height: 36px;
-    border: none; border-radius: var(--radius-md);
-    background: linear-gradient(135deg, var(--c-accent) 0%, #6366f1 100%);
-    color: #fff; cursor: pointer;
-    display: flex; align-items: center; justify-content: center;
-    transition: transform var(--transition), box-shadow var(--transition);
-    box-shadow: 0 3px 12px var(--c-accent-glow);
-    flex-shrink: 0;
-  }
-  .sidebar-header .btn-new:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(79,70,229,.3);
-  }
-  .sidebar-header .btn-new:active { transform: translateY(0); box-shadow: 0 1px 4px var(--c-accent-glow); }
-  .sidebar-header .btn-new svg { width: 18px; height: 18px; }
+/* ========== Hero Section ========== */
+.hero{min-height:calc(100vh - 64px);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;padding:2rem}
+.hero::before{content:'';position:absolute;top:-50%;right:-20%;width:600px;height:600px;border-radius:50%;background:radial-gradient(circle,rgba(108,92,231,0.15),transparent 70%);animation:float 8s ease-in-out infinite}
+.hero::after{content:'';position:absolute;bottom:-30%;left:-10%;width:400px;height:400px;border-radius:50%;background:radial-gradient(circle,rgba(0,206,201,0.1),transparent 70%);animation:float 6s ease-in-out infinite 2s}
+.hero-content{text-align:center;max-width:800px;animation:slideUp 0.8s ease}
+.hero-title{font-size:3.5rem;font-weight:900;line-height:1.2;margin-bottom:1.5rem;background:linear-gradient(135deg,#fff,var(--primary-light),var(--secondary));background-size:200% 200%;animation:gradientShift 5s ease infinite;-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero-sub{font-size:1.2rem;color:var(--text2);margin-bottom:2.5rem;line-height:1.8}
+.hero-btns{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+.btn-primary{padding:14px 36px;border-radius:var(--radius-sm);background:linear-gradient(135deg,var(--primary),var(--primary-light));color:#fff;font-size:1rem;font-weight:600;transition:var(--transition);box-shadow:0 4px 20px rgba(108,92,231,0.4);position:relative;overflow:hidden}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(108,92,231,0.5)}
+.btn-primary::after{content:'';position:absolute;top:50%;left:50%;width:0;height:0;border-radius:50%;background:rgba(255,255,255,0.2);transform:translate(-50%,-50%);transition:width 0.6s,height 0.6s}
+.btn-primary:active::after{width:300px;height:300px}
+.btn-secondary{padding:14px 36px;border-radius:var(--radius-sm);background:var(--glass);color:var(--text);font-size:1rem;font-weight:600;border:1px solid var(--card-border);transition:var(--transition);backdrop-filter:blur(10px)}
+.btn-secondary:hover{background:var(--glass2);border-color:var(--primary);transform:translateY(-2px)}
 
-  .note-list {
-    flex: 1; overflow-y: auto; overflow-x: hidden;
-    padding: 10px 10px 60px;
-  }
+/* ========== Language Cards (Hero) ========== */
+.lang-cards{display:flex;gap:20px;justify-content:center;margin-top:3rem;flex-wrap:wrap}
+.lang-card{width:140px;height:160px;border-radius:var(--radius);background:var(--card);border:1px solid var(--card-border);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;cursor:pointer;transition:var(--transition);backdrop-filter:blur(10px)}
+.lang-card:hover{transform:translateY(-8px);border-color:var(--primary);box-shadow:var(--shadow)}
+.lang-card .flag{font-size:2.5rem}
+.lang-card .lang-name{font-weight:600;font-size:0.95rem}
+.lang-card .lang-sub{font-size:0.75rem;color:var(--text3)}
 
-  .note-list.empty {
-    display: flex; align-items: center; justify-content: center;
-  }
+/* ========== Section Layout ========== */
+.section{padding:4rem 2rem;max-width:1200px;margin:0 auto}
+.section-header{text-align:center;margin-bottom:3rem}
+.section-tag{display:inline-block;padding:4px 14px;border-radius:20px;background:rgba(108,92,231,0.15);color:var(--primary-light);font-size:0.8rem;font-weight:600;margin-bottom:12px;letter-spacing:1px;text-transform:uppercase}
+.section-title{font-size:2.2rem;font-weight:800;margin-bottom:0.8rem}
+.section-desc{color:var(--text2);max-width:600px;margin:0 auto;font-size:1rem}
 
-  .empty-state {
-    display: flex; flex-direction: column; align-items: center;
-    padding: 48px 20px; text-align: center;
-    color: var(--c-text-muted); user-select: none;
-    gap: 14px;
-  }
-  .empty-state .empty-icon {
-    width: 52px; height: 52px; border-radius: 14px;
-    background: linear-gradient(135deg, #e8ecf4 0%, #dde1ed 100%);
-    display: flex; align-items: center; justify-content: center;
-  }
-  .empty-state .empty-icon svg { width: 26px; height: 26px; color: var(--c-text-faint); }
-  .empty-state .empty-title { font-size: 14px; font-weight: 600; color: var(--c-text-muted); }
-  .empty-state .empty-desc { font-size: 12px; color: var(--c-text-faint); line-height: 1.5; }
+/* ========== Course System ========== */
+.course-filters{display:flex;gap:8px;justify-content:center;margin-bottom:2rem;flex-wrap:wrap}
+.filter-btn{padding:8px 20px;border-radius:20px;background:var(--glass);color:var(--text2);font-size:0.85rem;font-weight:500;transition:var(--transition);border:1px solid transparent}
+.filter-btn:hover{color:var(--text);background:var(--glass2)}
+.filter-btn.active{background:linear-gradient(135deg,var(--primary),var(--primary-light));color:#fff;border-color:transparent}
+.course-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:24px}
+.course-card{border-radius:var(--radius);background:var(--card);border:1px solid var(--card-border);overflow:hidden;transition:var(--transition);backdrop-filter:blur(10px);cursor:pointer}
+.course-card:hover{transform:translateY(-4px);border-color:var(--primary);box-shadow:var(--shadow)}
+.course-card-img{height:160px;background-size:cover;background-position:center;position:relative}
+.course-card-badge{position:absolute;top:12px;left:12px;padding:4px 10px;border-radius:12px;font-size:0.7rem;font-weight:600;backdrop-filter:blur(10px)}
+.badge-en{background:rgba(0,184,148,0.2);color:#00B894;border:1px solid rgba(0,184,148,0.3)}
+.badge-ja{background:rgba(225,112,85,0.2);color:#E17055;border:1px solid rgba(225,112,85,0.3)}
+.badge-ko{background:rgba(108,92,231,0.2);color:#A29BFE;border:1px solid rgba(108,92,231,0.3)}
+.badge-fr{background:rgba(253,203,110,0.2);color:#FDCB6E;border:1px solid rgba(253,203,110,0.3)}
+.badge-de{background:rgba(0,206,201,0.2);color:#00CEC9;border:1px solid rgba(0,206,201,0.3)}
+.course-card-body{padding:1.2rem}
+.course-card-title{font-size:1.1rem;font-weight:700;margin-bottom:4px}
+.course-card-sub{font-size:0.8rem;color:var(--text3);margin-bottom:12px}
+.course-card-meta{display:flex;gap:16px;font-size:0.8rem;color:var(--text2);margin-bottom:12px}
+.course-card-meta span{display:flex;align-items:center;gap:4px}
+.course-progress{height:4px;background:var(--bg3);border-radius:2px;overflow:hidden}
+.course-progress-bar{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--primary),var(--secondary));transition:width 0.5s ease}
+.course-card-footer{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:12px;border-top:1px solid var(--card-border)}
+.course-level{display:flex;gap:3px}
+.course-level span{width:8px;height:8px;border-radius:50%;background:var(--bg4)}
+.course-level span.filled{background:var(--primary)}
+.course-start-btn{padding:6px 16px;border-radius:var(--radius-xs);background:linear-gradient(135deg,var(--primary),var(--primary-light));color:#fff;font-size:0.8rem;font-weight:600;transition:var(--transition)}
+.course-start-btn:hover{box-shadow:0 4px 12px rgba(108,92,231,0.4)}
 
-  .note-item {
-    padding: 14px 16px;
-    border-radius: var(--radius-lg);
-    cursor: pointer; margin-bottom: 4px;
-    transition: background var(--transition), box-shadow var(--transition), border-color var(--transition);
-    position: relative;
-    border: 1px solid transparent;
-  }
-  .note-item:hover {
-    background: #fff;
-    border-color: #d4d8e6;
-    box-shadow: var(--shadow-sm);
-  }
-  .note-item.active {
-    background: #fff;
-    border-color: #cdd1e2;
-    box-shadow: 0 2px 12px rgba(79,70,229,.08);
-    border-left: 3px solid var(--c-active-bar);
-    padding-left: 14px;
-  }
+/* ========== Interactive Learning Module ========== */
+.learn-tabs{display:flex;gap:4px;margin-bottom:2rem;background:var(--bg2);padding:4px;border-radius:var(--radius-sm);max-width:fit-content;margin-left:auto;margin-right:auto}
+.learn-tab{padding:10px 24px;border-radius:var(--radius-xs);color:var(--text2);font-size:0.9rem;font-weight:500;transition:var(--transition);display:flex;align-items:center;gap:8px}
+.learn-tab:hover{color:var(--text)}
+.learn-tab.active{background:linear-gradient(135deg,var(--primary),var(--primary-light));color:#fff;box-shadow:0 4px 12px rgba(108,92,231,0.3)}
+.learn-panel{display:none}
+.learn-panel.active{display:block;animation:slideUp 0.4s ease}
 
-  .note-item .color-dot {
-    position: absolute; left: 16px; top: 50%; transform: translateY(-50%);
-    width: 6px; height: 6px; border-radius: 50%; display: none;
-  }
-  .note-item.active .color-dot { display: none; }
+/* Vocab Module */
+.vocab-container{max-width:700px;margin:0 auto}
+.vocab-card{border-radius:var(--radius);background:var(--card);border:1px solid var(--card-border);padding:2rem;text-align:center;min-height:280px;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:var(--transition);position:relative;perspective:1000px}
+.vocab-card.flipping{transform:rotateY(180deg)}
+.vocab-word{font-size:2.5rem;font-weight:800;margin-bottom:8px}
+.vocab-phonetic{font-size:1rem;color:var(--primary-light);margin-bottom:4px}
+.vocab-meaning{font-size:1.2rem;color:var(--text2);margin-bottom:16px}
+.vocab-example{font-size:0.9rem;color:var(--text3);font-style:italic;padding:12px;background:var(--glass);border-radius:var(--radius-xs);max-width:90%}
+.vocab-controls{display:flex;gap:12px;justify-content:center;margin-top:2rem}
+.vocab-btn{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.3rem;transition:var(--transition)}
+.vocab-btn.know{background:rgba(0,184,148,0.15);color:var(--success);border:1px solid rgba(0,184,148,0.3)}
+.vocab-btn.know:hover{background:rgba(0,184,148,0.3);transform:scale(1.1)}
+.vocab-btn.dont-know{background:rgba(214,48,49,0.15);color:var(--danger);border:1px solid rgba(214,48,49,0.3)}
+.vocab-btn.dont-know:hover{background:rgba(214,48,49,0.3);transform:scale(1.1)}
+.vocab-btn.flip{background:rgba(108,92,231,0.15);color:var(--primary-light);border:1px solid rgba(108,92,231,0.3)}
+.vocab-btn.flip:hover{background:rgba(108,92,231,0.3);transform:scale(1.1)}
+.vocab-counter{display:flex;align-items:center;gap:8px;justify-content:center;margin-top:1rem;color:var(--text3);font-size:0.85rem}
+.vocab-progress{width:100%;height:6px;background:var(--bg3);border-radius:3px;margin-top:8px;overflow:hidden}
+.vocab-progress-bar{height:100%;background:linear-gradient(90deg,var(--primary),var(--secondary));border-radius:3px;transition:width 0.3s ease}
 
-  .note-item .title {
-    font-size: 14px; font-weight: 560; color: var(--c-text);
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    padding-right: 28px; line-height: 1.4;
-  }
-  .note-item.active .title { font-weight: 650; color: var(--c-accent-dim); }
+/* Grammar Module */
+.grammar-container{max-width:700px;margin:0 auto}
+.grammar-question{border-radius:var(--radius);background:var(--card);border:1px solid var(--card-border);padding:2rem;margin-bottom:1.5rem}
+.grammar-q-text{font-size:1.2rem;font-weight:600;margin-bottom:1.5rem}
+.grammar-q-text .blank{display:inline-block;min-width:80px;border-bottom:2px dashed var(--primary-light);margin:0 4px}
+.grammar-options{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grammar-opt{padding:14px 18px;border-radius:var(--radius-sm);background:var(--glass);border:1px solid var(--card-border);color:var(--text);font-size:0.95rem;cursor:pointer;transition:var(--transition);text-align:center}
+.grammar-opt:hover{border-color:var(--primary);background:var(--glass2)}
+.grammar-opt.selected{border-color:var(--primary);background:rgba(108,92,231,0.15)}
+.grammar-opt.correct{border-color:var(--success);background:rgba(0,184,148,0.15);color:var(--success)}
+.grammar-opt.wrong{border-color:var(--danger);background:rgba(214,48,49,0.15);color:var(--danger);animation:shake 0.4s ease}
+.grammar-explanation{margin-top:1rem;padding:1rem;border-radius:var(--radius-sm);background:rgba(0,206,201,0.1);border:1px solid rgba(0,206,201,0.2);color:var(--secondary);font-size:0.9rem;display:none}
+.grammar-explanation.show{display:block;animation:slideUp 0.3s ease}
+.grammar-stats{display:flex;gap:16px;justify-content:center;margin-top:1rem}
+.grammar-stat{text-align:center;padding:12px 20px;border-radius:var(--radius-sm);background:var(--glass)}
+.grammar-stat-val{font-size:1.5rem;font-weight:800;color:var(--primary-light)}
+.grammar-stat-label{font-size:0.75rem;color:var(--text3)}
 
-  .note-item .preview {
-    font-size: 12px; color: var(--c-text-muted); margin-top: 5px;
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    padding-right: 28px; line-height: 1.4;
-  }
-  .note-item .time {
-    font-size: 11px; color: var(--c-text-faint); margin-top: 6px;
-    font-variant-numeric: tabular-nums;
-  }
+/* Speaking Module */
+.speaking-container{max-width:700px;margin:0 auto;text-align:center}
+.speaking-card{border-radius:var(--radius);background:var(--card);border:1px solid var(--card-border);padding:2.5rem;margin-bottom:1.5rem}
+.speaking-target{font-size:2rem;font-weight:800;margin-bottom:8px}
+.speaking-target-sub{font-size:1rem;color:var(--text2);margin-bottom:24px}
+.speaking-wave{height:80px;display:flex;align-items:center;justify-content:center;gap:3px;margin-bottom:24px}
+.speaking-wave-bar{width:4px;border-radius:2px;background:var(--primary);transition:height 0.1s ease;min-height:8px}
+.speaking-record-btn{width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,var(--accent2),#e84393);color:#fff;font-size:1.5rem;display:flex;align-items:center;justify-content:center;margin:0 auto;transition:var(--transition);box-shadow:0 4px 20px rgba(225,112,85,0.3)}
+.speaking-record-btn:hover{transform:scale(1.05)}
+.speaking-record-btn.recording{animation:pulse 1s ease infinite;box-shadow:0 0 30px rgba(225,112,85,0.5)}
+.speaking-result{margin-top:1.5rem;padding:1rem;border-radius:var(--radius-sm);display:none}
+.speaking-result.show{display:block;animation:slideUp 0.3s ease}
+.speaking-result.great{background:rgba(0,184,148,0.1);border:1px solid rgba(0,184,148,0.2)}
+.speaking-result.good{background:rgba(253,203,110,0.1);border:1px solid rgba(253,203,110,0.2)}
+.speaking-result.try{background:rgba(214,48,49,0.1);border:1px solid rgba(214,48,49,0.2)}
+.speaking-score{font-size:2rem;font-weight:800}
+.speaking-hint{font-size:0.9rem;color:var(--text2);margin-top:8px}
 
-  .note-item .btn-del {
-    position: absolute; right: 10px; top: 12px;
-    width: 26px; height: 26px; border: none; border-radius: var(--radius-sm);
-    background: transparent; color: var(--c-text-faint); cursor: pointer;
-    display: flex; align-items: center; justify-content: center;
-    opacity: 0; transition: opacity var(--transition), background var(--transition), color var(--transition);
-  }
-  .note-item:hover .btn-del { opacity: 1; }
-  .note-item .btn-del:hover {
-    background: #fde8e8; color: var(--c-danger);
-  }
-  .note-item .btn-del svg { width: 14px; height: 14px; stroke-width: 2.5; }
+/* Listening Module */
+.listening-container{max-width:700px;margin:0 auto}
+.listening-card{border-radius:var(--radius);background:var(--card);border:1px solid var(--card-border);padding:2rem;text-align:center;margin-bottom:1.5rem}
+.listening-play{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--secondary));color:#fff;font-size:1.5rem;display:flex;align-items:center;justify-content:center;margin:0 auto 1.5rem;transition:var(--transition);box-shadow:0 4px 20px rgba(108,92,231,0.3)}
+.listening-play:hover{transform:scale(1.05)}
+.listening-play.playing{animation:pulse 1.5s ease infinite}
+.listening-transcript{font-size:1rem;color:var(--text2);margin-bottom:1rem;display:none}
+.listening-transcript.show{display:block;animation:slideUp 0.3s ease}
+.listening-answers{display:grid;grid-template-columns:1fr;gap:10px;max-width:500px;margin:0 auto}
+.listening-answer{padding:14px 18px;border-radius:var(--radius-sm);background:var(--glass);border:1px solid var(--card-border);color:var(--text);cursor:pointer;transition:var(--transition);text-align:left}
+.listening-answer:hover{border-color:var(--primary);background:var(--glass2)}
+.listening-answer.selected{border-color:var(--primary);background:rgba(108,92,231,0.15)}
+.listening-answer.correct{border-color:var(--success);background:rgba(0,184,148,0.15)}
+.listening-answer.wrong{border-color:var(--danger);background:rgba(214,48,49,0.15)}
+.listening-speed{display:flex;gap:8px;justify-content:center;margin-bottom:1rem}
+.speed-btn{padding:6px 14px;border-radius:12px;background:var(--glass);color:var(--text2);font-size:0.8rem;transition:var(--transition)}
+.speed-btn.active{background:var(--primary);color:#fff}
 
-  /* ===== 右侧编辑区 ===== */
-  .editor {
-    flex: 1; display: flex; flex-direction: column; height: 100vh;
-    background: var(--c-bg-editor); position: relative;
-  }
-  .editor.empty {
-    align-items: center; justify-content: center;
-  }
+/* ========== Progress Tracking ========== */
+.progress-overview{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;margin-bottom:2rem}
+.progress-stat{border-radius:var(--radius);background:var(--card);border:1px solid var(--card-border);padding:1.5rem;text-align:center;transition:var(--transition)}
+.progress-stat:hover{border-color:var(--primary);transform:translateY(-2px)}
+.progress-stat-icon{font-size:2rem;margin-bottom:8px}
+.progress-stat-val{font-size:2rem;font-weight:800;background:linear-gradient(135deg,var(--primary-light),var(--secondary));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.progress-stat-label{font-size:0.8rem;color:var(--text3);margin-top:4px}
+.progress-charts{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:2rem}
+.chart-card{border-radius:var(--radius);background:var(--card);border:1px solid var(--card-border);padding:1.5rem}
+.chart-card h3{font-size:1rem;font-weight:600;margin-bottom:1rem;display:flex;align-items:center;gap:8px}
+.bar-chart{display:flex;flex-direction:column;gap:12px}
+.bar-row{display:flex;align-items:center;gap:12px}
+.bar-label{width:60px;font-size:0.8rem;color:var(--text2);text-align:right}
+.bar-track{flex:1;height:24px;background:var(--bg3);border-radius:12px;overflow:hidden;position:relative}
+.bar-fill{height:100%;border-radius:12px;transition:width 0.8s ease;display:flex;align-items:center;justify-content:flex-end;padding-right:8px;font-size:0.7rem;font-weight:600;color:#fff;min-width:30px}
+.bar-fill.en{background:linear-gradient(90deg,var(--success),#55efc4)}
+.bar-fill.ja{background:linear-gradient(90deg,var(--accent2),#fab1a0)}
+.bar-fill.ko{background:linear-gradient(90deg,var(--primary),var(--primary-light))}
+.bar-fill.fr{background:linear-gradient(90deg,var(--accent),#ffeaa7)}
+.bar-fill.de{background:linear-gradient(90deg,var(--secondary),#81ecec)}
+.heatmap{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.heatmap-cell{aspect-ratio:1;border-radius:4px;background:var(--bg3);transition:var(--transition);position:relative}
+.heatmap-cell.l1{background:rgba(108,92,231,0.2)}
+.heatmap-cell.l2{background:rgba(108,92,231,0.4)}
+.heatmap-cell.l3{background:rgba(108,92,231,0.6)}
+.heatmap-cell.l4{background:rgba(108,92,231,0.9)}
+.heatmap-labels{display:flex;justify-content:space-between;margin-top:8px;font-size:0.7rem;color:var(--text3)}
+.streak-card{border-radius:var(--radius);background:linear-gradient(135deg,rgba(108,92,231,0.2),rgba(0,206,201,0.2));border:1px solid var(--card-border);padding:1.5rem;display:flex;align-items:center;gap:1.5rem;margin-bottom:2rem}
+.streak-fire{font-size:3rem;animation:float 2s ease-in-out infinite}
+.streak-info h3{font-size:1.2rem;font-weight:700}
+.streak-info p{font-size:0.85rem;color:var(--text2)}
+.streak-days{display:flex;gap:6px;margin-top:8px}
+.streak-day{width:32px;height:32px;border-radius:8px;background:var(--glass);display:flex;align-items:center;justify-content:center;font-size:0.7rem;color:var(--text3)}
+.streak-day.done{background:rgba(108,92,231,0.3);color:var(--primary-light)}
+.streak-day.today{background:var(--primary);color:#fff;box-shadow:0 0 10px rgba(108,92,231,0.5)}
 
-  .editor-empty {
-    display: flex; flex-direction: column; align-items: center;
-    padding: 40px 20px; text-align: center;
-    color: var(--c-text-muted); user-select: none;
-    gap: 18px;
-  }
-  .editor-empty .empty-icon-large {
-    width: 80px; height: 80px; border-radius: 22px;
-    background: linear-gradient(135deg, #eef1f8 0%, #e0e4f0 100%);
-    display: flex; align-items: center; justify-content: center;
-  }
-  .editor-empty .empty-icon-large svg { width: 36px; height: 36px; color: var(--c-text-faint); }
-  .editor-empty .hint-title {
-    font-size: 18px; font-weight: 600; color: var(--c-text-muted);
-  }
-  .editor-empty .hint-desc {
-    font-size: 13px; color: var(--c-text-faint); line-height: 1.6;
-    max-width: 280px;
-  }
+/* ========== Auth Modal ========== */
+.modal-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.6);backdrop-filter:blur(8px);z-index:2000;display:none;align-items:center;justify-content:center}
+.modal-overlay.show{display:flex}
+.modal{width:420px;max-width:90vw;border-radius:var(--radius);background:var(--bg2);border:1px solid var(--card-border);padding:2.5rem;animation:scaleIn 0.3s ease;position:relative;max-height:90vh;overflow-y:auto}
+.modal-close{position:absolute;top:16px;right:16px;width:32px;height:32px;border-radius:50%;background:var(--glass);color:var(--text2);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:var(--transition);font-size:1.1rem}
+.modal-close:hover{background:var(--glass2);color:var(--text)}
+.modal-title{font-size:1.5rem;font-weight:800;margin-bottom:0.5rem;text-align:center}
+.modal-sub{font-size:0.9rem;color:var(--text2);text-align:center;margin-bottom:2rem}
+.form-group{margin-bottom:1.2rem}
+.form-label{display:block;font-size:0.85rem;color:var(--text2);margin-bottom:6px;font-weight:500}
+.form-input{width:100%;padding:12px 16px;border-radius:var(--radius-xs);background:var(--bg3);color:var(--text);font-size:0.95rem;border:1px solid var(--card-border);transition:var(--transition)}
+.form-input:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(108,92,231,0.1)}
+.form-input::placeholder{color:var(--text3)}
+.form-row{display:flex;gap:12px}
+.form-row .form-group{flex:1}
+.form-checkbox{display:flex;align-items:center;gap:8px;font-size:0.85rem;color:var(--text2);cursor:pointer}
+.form-checkbox input{width:16px;height:16px;accent-color:var(--primary)}
+.form-submit{width:100%;padding:14px;border-radius:var(--radius-sm);background:linear-gradient(135deg,var(--primary),var(--primary-light));color:#fff;font-size:1rem;font-weight:600;transition:var(--transition);margin-top:0.5rem}
+.form-submit:hover{box-shadow:0 6px 20px rgba(108,92,231,0.4);transform:translateY(-1px)}
+.form-divider{display:flex;align-items:center;gap:16px;margin:1.5rem 0;color:var(--text3);font-size:0.85rem}
+.form-divider::before,.form-divider::after{content:'';flex:1;height:1px;background:var(--card-border)}
+.form-switch{text-align:center;font-size:0.85rem;color:var(--text2);margin-top:1.5rem}
+.form-switch a{color:var(--primary-light);cursor:pointer;font-weight:600}
+.form-switch a:hover{text-decoration:underline}
+.social-btns{display:flex;gap:12px;justify-content:center}
+.social-btn{width:48px;height:48px;border-radius:var(--radius-sm);background:var(--glass);border:1px solid var(--card-border);display:flex;align-items:center;justify-content:center;font-size:1.2rem;transition:var(--transition)}
+.social-btn:hover{background:var(--glass2);border-color:var(--primary)}
 
-  .editor-header {
-    padding: 30px 52px 16px;
-    max-width: 820px; width: 100%;
-  }
-  .editor-header .title-input {
-    width: 100%; border: none; outline: none;
-    font-size: 30px; font-weight: 700; color: var(--c-text);
-    background: transparent; line-height: 1.3;
-    letter-spacing: -.01em;
-  }
-  .editor-header .title-input::placeholder { color: var(--c-text-faint); font-weight: 400; }
+/* ========== Personalized Path ========== */
+.path-container{max-width:900px;margin:0 auto}
+.path-assessment{border-radius:var(--radius);background:var(--card);border:1px solid var(--card-border);padding:2rem;margin-bottom:2rem}
+.path-assessment h3{font-size:1.2rem;font-weight:700;margin-bottom:1rem}
+.assessment-options{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.assessment-opt{padding:16px;border-radius:var(--radius-sm);background:var(--glass);border:2px solid transparent;text-align:center;cursor:pointer;transition:var(--transition)}
+.assessment-opt:hover{background:var(--glass2);border-color:var(--card-border)}
+.assessment-opt.selected{border-color:var(--primary);background:rgba(108,92,231,0.1)}
+.assessment-opt .icon{font-size:2rem;margin-bottom:8px}
+.assessment-opt .label{font-size:0.9rem;font-weight:600}
+.assessment-opt .desc{font-size:0.75rem;color:var(--text3);margin-top:4px}
+.path-timeline{position:relative;padding-left:40px}
+.path-timeline::before{content:'';position:absolute;left:15px;top:0;bottom:0;width:2px;background:linear-gradient(to bottom,var(--primary),var(--secondary),var(--accent))}
+.path-node{position:relative;margin-bottom:2rem;animation:slideIn 0.5s ease forwards;opacity:0}
+.path-node:nth-child(1){animation-delay:0.1s}
+.path-node:nth-child(2){animation-delay:0.2s}
+.path-node:nth-child(3){animation-delay:0.3s}
+.path-node:nth-child(4){animation-delay:0.4s}
+.path-node:nth-child(5){animation-delay:0.5s}
+.path-node:nth-child(6){animation-delay:0.6s}
+.path-dot{position:absolute;left:-33px;top:4px;width:16px;height:16px;border-radius:50%;background:var(--bg);border:3px solid var(--primary);z-index:1}
+.path-dot.completed{background:var(--primary);box-shadow:0 0 10px var(--primary)}
+.path-dot.current{border-color:var(--secondary);box-shadow:0 0 10px var(--secondary);animation:pulse 2s ease infinite}
+.path-content{border-radius:var(--radius-sm);background:var(--card);border:1px solid var(--card-border);padding:1.2rem}
+.path-content h4{font-size:1rem;font-weight:600;margin-bottom:4px}
+.path-content p{font-size:0.85rem;color:var(--text2)}
+.path-content .path-meta{display:flex;gap:12px;margin-top:8px;font-size:0.75rem;color:var(--text3)}
+.path-gen-btn{display:block;margin:1.5rem auto 0;padding:12px 32px;border-radius:var(--radius-sm);background:linear-gradient(135deg,var(--primary),var(--primary-light));color:#fff;font-weight:600;transition:var(--transition)}
+.path-gen-btn:hover{box-shadow:0 4px 20px rgba(108,92,231,0.4);transform:translateY(-1px)}
 
-  .editor-body {
-    flex: 1; padding: 14px 52px 28px;
-    max-width: 820px; width: 100%;
-  }
-  .editor-body .content-area {
-    width: 100%; height: 100%; border: none; outline: none;
-    resize: none; font-size: 16px; line-height: 1.85;
-    color: var(--c-text); background: transparent;
-    font-family: inherit;
-  }
-  .editor-body .content-area::placeholder { color: var(--c-text-faint); }
+/* ========== Community ========== */
+.community-grid{display:grid;grid-template-columns:1fr 300px;gap:24px}
+.community-main{display:flex;flex-direction:column;gap:16px}
+.post-card{border-radius:var(--radius);background:var(--card);border:1px solid var(--card-border);padding:1.5rem;transition:var(--transition)}
+.post-card:hover{border-color:rgba(108,92,231,0.3)}
+.post-header{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.post-avatar{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--secondary));display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.85rem}
+.post-user-info .name{font-weight:600;font-size:0.9rem}
+.post-user-info .time{font-size:0.75rem;color:var(--text3)}
+.post-tag{padding:2px 8px;border-radius:10px;font-size:0.7rem;font-weight:600;margin-left:auto}
+.post-body{font-size:0.95rem;line-height:1.7;margin-bottom:12px}
+.post-actions{display:flex;gap:16px}
+.post-action{display:flex;align-items:center;gap:4px;color:var(--text3);font-size:0.85rem;cursor:pointer;transition:var(--transition);padding:4px 8px;border-radius:var(--radius-xs)}
+.post-action:hover{color:var(--primary-light);background:var(--glass)}
+.post-action.liked{color:var(--accent2)}
+.community-sidebar{display:flex;flex-direction:column;gap:16px}
+.sidebar-card{border-radius:var(--radius);background:var(--card);border:1px solid var(--card-border);padding:1.2rem}
+.sidebar-card h3{font-size:0.95rem;font-weight:600;margin-bottom:12px;display:flex;align-items:center;gap:6px}
+.leaderboard-item{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--card-border)}
+.leaderboard-item:last-child{border-bottom:none}
+.leaderboard-rank{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:700;background:var(--bg3)}
+.leaderboard-rank.top1{background:linear-gradient(135deg,#FDCB6E,#E17055);color:#fff}
+.leaderboard-rank.top2{background:linear-gradient(135deg,#C0C0C0,#A0A0A0);color:#fff}
+.leaderboard-rank.top3{background:linear-gradient(135deg,#CD7F32,#8B4513);color:#fff}
+.leaderboard-name{flex:1;font-size:0.85rem;font-weight:500}
+.leaderboard-xp{font-size:0.8rem;color:var(--primary-light);font-weight:600}
+.hot-topic{padding:8px 0;border-bottom:1px solid var(--card-border);cursor:pointer;transition:var(--transition)}
+.hot-topic:last-child{border-bottom:none}
+.hot-topic:hover .topic-title{color:var(--primary-light)}
+.topic-title{font-size:0.85rem;font-weight:500;transition:var(--transition)}
+.topic-meta{font-size:0.75rem;color:var(--text3)}
 
-  .editor-footer {
-    padding: 12px 52px 16px;
-    font-size: 12px; color: var(--c-text-faint);
-    display: flex; justify-content: space-between;
-    user-select: none;
-    max-width: 820px; width: 100%;
-    border-top: 1px solid #eef1f6;
-  }
-  .editor-footer .save-badge {
-    display: flex; align-items: center; gap: 6px;
-  }
-  .editor-footer .save-indicator {
-    width: 8px; height: 8px; border-radius: 50%;
-    background: #10b981; transition: background var(--transition);
-    box-shadow: 0 0 6px rgba(16,185,129,.4);
-  }
-  .editor-footer .save-indicator.saving {
-    background: #f59e0b;
-    box-shadow: 0 0 6px rgba(245,158,11,.4);
-  }
+/* ========== Achievements ========== */
+.achievements-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px;margin-top:1.5rem}
+.achievement{border-radius:var(--radius);background:var(--card);border:1px solid var(--card-border);padding:1.2rem;text-align:center;transition:var(--transition);position:relative}
+.achievement:hover{transform:translateY(-2px);border-color:rgba(108,92,231,0.3)}
+.achievement.unlocked{border-color:var(--accent)}
+.achievement.locked{opacity:0.5;filter:grayscale(0.5)}
+.achievement-icon{font-size:2.5rem;margin-bottom:8px}
+.achievement-name{font-size:0.85rem;font-weight:600;margin-bottom:2px}
+.achievement-desc{font-size:0.7rem;color:var(--text3)}
+.achievement-badge{position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;background:var(--success);display:flex;align-items:center;justify-content:center;font-size:0.65rem;color:#fff}
 
-  /* ===== 工具栏 ===== */
-  .toolbar {
-    display: flex; gap: 2px; padding: 8px 52px 0;
-    max-width: 820px; width: 100%;
-  }
-  .toolbar .btn-tool {
-    width: 32px; height: 32px; border: none; border-radius: var(--radius-sm);
-    background: transparent; color: var(--c-text-muted); cursor: pointer;
-    display: flex; align-items: center; justify-content: center;
-    transition: background var(--transition), color var(--transition);
-  }
-  .toolbar .btn-tool:hover {
-    background: var(--c-hover); color: var(--c-accent);
-  }
-  .toolbar .btn-tool svg { width: 15px; height: 15px; }
-  .toolbar .tool-sep {
-    width: 1px; height: 18px; background: var(--c-border);
-    margin: 7px 6px; align-self: center;
-  }
+/* ========== Toast ========== */
+.toast-container{position:fixed;top:80px;right:20px;z-index:3000;display:flex;flex-direction:column;gap:8px}
+.toast{padding:12px 20px;border-radius:var(--radius-sm);background:var(--bg2);border:1px solid var(--card-border);color:var(--text);font-size:0.9rem;animation:slideIn 0.3s ease;backdrop-filter:blur(10px);box-shadow:var(--shadow);display:flex;align-items:center;gap:10px;max-width:350px}
+.toast.success{border-color:rgba(0,184,148,0.3);background:rgba(0,184,148,0.1)}
+.toast.error{border-color:rgba(214,48,49,0.3);background:rgba(214,48,49,0.1)}
+.toast.info{border-color:rgba(108,92,231,0.3);background:rgba(108,92,231,0.1)}
 
-  /* ===== 滚动条 ===== */
-  ::-webkit-scrollbar { width: 5px; }
-  ::-webkit-scrollbar-track { background: transparent; }
-  ::-webkit-scrollbar-thumb { background: #c8cddc; border-radius: 12px; }
-  ::-webkit-scrollbar-thumb:hover { background: #a8aec0; }
+/* ========== Confetti ========== */
+.confetti-piece{position:fixed;width:10px;height:10px;z-index:4000;pointer-events:none;animation:confetti 3s ease forwards}
 
-  /* ===== 焦点环 ===== */
-  .title-input:focus-visible,
-  .content-area:focus-visible { outline: none; }
-  .btn-new:focus-visible { outline: 2px solid rgba(79,70,229,.4); outline-offset: 3px; }
-
-  /* ===== 动画 ===== */
-  @keyframes fadeInUp {
-    from { opacity: 0; transform: translateY(10px); }
-    to   { opacity: 1; transform: translateY(0); }
-  }
-  .note-item { animation: fadeInUp .3s ease both; }
-
-  @keyframes pulse {
-    0%, 100% { opacity: 1; }
-    50% { opacity: .5; }
-  }
-  .save-indicator.saving { animation: pulse 1s ease-in-out infinite; }
+/* ========== Responsive ========== */
+@media(max-width:768px){
+  .nav-links{display:none}
+  .hero-title{font-size:2.2rem}
+  .hero-sub{font-size:1rem}
+  .section-title{font-size:1.6rem}
+  .progress-charts{grid-template-columns:1fr}
+  .community-grid{grid-template-columns:1fr}
+  .grammar-options{grid-template-columns:1fr}
+  .course-grid{grid-template-columns:1fr}
+  .lang-cards{gap:12px}
+  .lang-card{width:100px;height:120px}
+  .achievements-grid{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}
+}
 </style>
 </head>
 <body>
 
-<!-- 左侧栏 -->
-<aside class="sidebar" id="sidebar">
-  <div class="sidebar-header">
-    <div class="app-logo">
-      <div class="app-icon">
-        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/>
-          <polyline points="13 2 13 9 20 9"/>
-          <line x1="9" y1="14" x2="15" y2="14"/>
-          <line x1="9" y1="17" x2="15" y2="17"/>
-        </svg>
-      </div>
-      <h1>笔记<span class="note-count" id="noteCount"></span></h1>
-    </div>
-    <button class="btn-new" id="btnNew" title="新建笔记">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
-        <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
-      </svg>
-    </button>
-  </div>
-  <div class="note-list" id="noteList"></div>
-</aside>
+<canvas id="particles-canvas"></canvas>
 
-<!-- 右侧编辑器 -->
-<main class="editor empty" id="editor">
-  <div class="editor-empty" id="editorEmpty">
-    <div class="empty-icon-large">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/>
-        <polyline points="13 2 13 9 20 9"/>
-      </svg>
+<!-- Navigation -->
+<nav class="nav">
+  <a href="#" class="nav-logo" onclick="navigateTo('home')">
+    <svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="14" stroke="url(#lg1)" stroke-width="2"/><path d="M10 16l4 4 8-8" stroke="url(#lg1)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><defs><linearGradient id="lg1" x1="0" y1="0" x2="32" y2="32"><stop stop-color="#6C5CE7"/><stop offset="1" stop-color="#00CEC9"/></linearGradient></defs></svg>
+    LinguaVerse
+  </a>
+  <div class="nav-links">
+    <a class="nav-link active" data-page="home" onclick="navigateTo('home')">首页</a>
+    <a class="nav-link" data-page="courses" onclick="navigateTo('courses')">课程</a>
+    <a class="nav-link" data-page="learn" onclick="navigateTo('learn')">学习</a>
+    <a class="nav-link" data-page="progress" onclick="navigateTo('progress')">进度</a>
+    <a class="nav-link" data-page="path" onclick="navigateTo('path')">学习路径</a>
+    <a class="nav-link" data-page="community" onclick="navigateTo('community')">社区</a>
+  </div>
+  <div class="nav-right" id="navRight">
+    <button class="btn-login" onclick="showAuth('login')">登录</button>
+    <button class="btn-register" onclick="showAuth('register')">注册</button>
+  </div>
+</nav>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- Auth Modal -->
+<div class="modal-overlay" id="authModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeAuth()">&times;</button>
+    
+    <!-- Login Form -->
+    <div id="loginForm">
+      <div class="modal-title">欢迎回来</div>
+      <div class="modal-sub">登录你的 LinguaVerse 账号，继续学习之旅</div>
+      <div class="form-group">
+        <label class="form-label">邮箱地址</label>
+        <input class="form-input" type="email" id="loginEmail" placeholder="请输入邮箱">
+      </div>
+      <div class="form-group">
+        <label class="form-label">密码</label>
+        <input class="form-input" type="password" id="loginPassword" placeholder="请输入密码">
+      </div>
+      <label class="form-checkbox" style="margin-bottom:1rem">
+        <input type="checkbox"> 记住我
+      </label>
+      <button class="form-submit" onclick="handleLogin()">登 录</button>
+      <div class="form-divider">或</div>
+      <div class="social-btns">
+        <button class="social-btn" title="微信">💬</button>
+        <button class="social-btn" title="QQ">🐧</button>
+        <button class="social-btn" title="微博">📱</button>
+      </div>
+      <div class="form-switch">还没有账号？<a onclick="switchAuth('register')">立即注册</a></div>
     </div>
-    <div class="hint-title">选择一篇笔记</div>
-    <div class="hint-desc">从左侧列表中点击笔记进入编辑，或按 <b>+</b> 新建一篇</div>
+    
+    <!-- Register Form -->
+    <div id="registerForm" style="display:none">
+      <div class="modal-title">创建账号</div>
+      <div class="modal-sub">加入 LinguaVerse，开启你的多语种学习之旅</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">姓</label>
+          <input class="form-input" type="text" id="regLastName" placeholder="姓">
+        </div>
+        <div class="form-group">
+          <label class="form-label">名</label>
+          <input class="form-input" type="text" id="regFirstName" placeholder="名">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">邮箱地址</label>
+        <input class="form-input" type="email" id="regEmail" placeholder="请输入邮箱">
+      </div>
+      <div class="form-group">
+        <label class="form-label">密码</label>
+        <input class="form-input" type="password" id="regPassword" placeholder="至少8位，包含字母和数字">
+      </div>
+      <div class="form-group">
+        <label class="form-label">学习目标语言</label>
+        <select class="form-input" id="regLang">
+          <option value="en">英语</option>
+          <option value="ja">日语</option>
+          <option value="ko">韩语</option>
+          <option value="fr">法语</option>
+          <option value="de">德语</option>
+        </select>
+      </div>
+      <label class="form-checkbox" style="margin-bottom:1rem">
+        <input type="checkbox" id="regAgree"> 我同意<a style="color:var(--primary-light);cursor:pointer">服务条款</a>和<a style="color:var(--primary-light);cursor:pointer">隐私政策</a>
+      </label>
+      <button class="form-submit" onclick="handleRegister()">注 册</button>
+      <div class="form-switch">已有账号？<a onclick="switchAuth('login')">立即登录</a></div>
+    </div>
   </div>
-  <div class="toolbar" id="toolbar" hidden>
-    <button class="btn-tool" title="粗体" data-format="**"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 4h8a4 4 0 0 1 4 4 4 4 0 0 1-4 4H6z"/><path d="M6 12h9a4 4 0 0 1 4 4 4 4 0 0 1-4 4H6z"/></svg></button>
-    <button class="btn-tool" title="斜体" data-format="*"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="4" x2="10" y2="4"/><line x1="14" y1="20" x2="5" y2="20"/><line x1="15" y1="4" x2="9" y2="20"/></svg></button>
-    <button class="btn-tool" title="删除线" data-format="~~"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><path d="M12 6v12"/></svg></button>
-    <span class="tool-sep" id="toolSep" hidden></span>
-    <button class="btn-tool" title="无序列表" data-format="- "><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="9" y1="6" x2="20" y2="6"/><line x1="9" y1="12" x2="20" y2="12"/><line x1="9" y1="18" x2="20" y2="18"/><circle cx="4" cy="6" r="1.5" fill="currentColor" stroke="none"/><circle cx="4" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="4" cy="18" r="1.5" fill="currentColor" stroke="none"/></svg></button>
-    <button class="btn-tool" title="有序列表" data-format="1. "><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 9V4h-.5M3.5 5H4m0 0h.5"/><path d="M3.5 14h1.5v2.5h-1.5m1 0v.5h-1.5"/></svg></button>
-    <span class="tool-sep"></span>
-    <button class="btn-tool" title="分割线" data-format="---"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="12" x2="20" y2="12"/></svg></button>
-  </div>
-  <div class="editor-header" id="editorHeader" hidden>
-    <input class="title-input" id="titleInput" type="text" placeholder="无标题">
-  </div>
-  <div class="editor-body" id="editorBody" hidden>
-    <textarea class="content-area" id="contentArea" placeholder="写下你的想法…"></textarea>
-  </div>
-  <div class="editor-footer" id="editorFooter" hidden>
-    <span id="charCount">0 字</span>
-    <span class="save-badge">
-      <span class="save-indicator" id="saveIndicator"></span>
-      <span id="saveText">已保存</span>
-    </span>
-  </div>
-</main>
+</div>
+
+<!-- ====== HOME PAGE ====== -->
+<div class="page active" id="page-home">
+  <section class="hero">
+    <div class="hero-content">
+      <div class="hero-title">探索语言的无限可能</div>
+      <div class="hero-sub">LinguaVerse 为你打造沉浸式多语种学习体验，智能推荐个性化学习路径，<br>让每一次学习都充满乐趣与成就感</div>
+      <div class="hero-btns">
+        <button class="btn-primary" onclick="navigateTo('courses')">开始学习之旅</button>
+        <button class="btn-secondary" onclick="navigateTo('path')">定制学习路径</button>
+      </div>
+      <div class="lang-cards">
+        <div class="lang-card" onclick="selectLangAndGo('en')"><span class="flag">🇬🇧</span><span class="lang-name">英语</span><span class="lang-sub">English</span></div>
+        <div class="lang-card" onclick="selectLangAndGo('ja')"><span class="flag">🇯🇵</span><span class="lang-name">日语</span><span class="lang-sub">日本語</span></div>
+        <div class="lang-card" onclick="selectLangAndGo('ko')"><span class="flag">🇰🇷</span><span class="lang-name">韩语</span><span class="lang-sub">한국어</span></div>
+        <div class="lang-card" onclick="selectLangAndGo('fr')"><span class="flag">🇫🇷</span><span class="lang-name">法语</span><span class="lang-sub">Français</span></div>
+        <div class="lang-card" onclick="selectLangAndGo('de')"><span class="flag">🇩🇪</span><span class="lang-name">德语</span><span class="lang-sub">Deutsch</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="section">
+    <div class="section-header">
+      <span class="section-tag">核心功能</span>
+      <h2 class="section-title">全方位语言学习体验</h2>
+      <p class="section-desc">四大互动模块，覆盖听说读写全方位训练</p>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:20px">
+      <div class="post-card" style="text-align:center;cursor:pointer" onclick="navigateTo('learn');switchLearnTab('vocab')">
+        <div style="font-size:3rem;margin-bottom:12px">📖</div>
+        <h3 style="font-size:1.1rem;font-weight:700;margin-bottom:6px">单词记忆</h3>
+        <p style="font-size:0.85rem;color:var(--text2)">智能闪卡系统，结合艾宾浩斯遗忘曲线，高效记忆单词</p>
+      </div>
+      <div class="post-card" style="text-align:center;cursor:pointer" onclick="navigateTo('learn');switchLearnTab('grammar')">
+        <div style="font-size:3rem;margin-bottom:12px">✏️</div>
+        <h3 style="font-size:1.1rem;font-weight:700;margin-bottom:6px">语法练习</h3>
+        <p style="font-size:0.85rem;color:var(--text2)">情境化语法题目，即时反馈与详细解析</p>
+      </div>
+      <div class="post-card" style="text-align:center;cursor:pointer" onclick="navigateTo('learn');switchLearnTab('speaking')">
+        <div style="font-size:3rem;margin-bottom:12px">🎤</div>
+        <h3 style="font-size:1.1rem;font-weight:700;margin-bottom:6px">口语跟读</h3>
+        <p style="font-size:0.85rem;color:var(--text2)">语音识别评估发音，AI评分助你讲出地道口音</p>
+      </div>
+      <div class="post-card" style="text-align:center;cursor:pointer" onclick="navigateTo('learn');switchLearnTab('listening')">
+        <div style="font-size:3rem;margin-bottom:12px">🎧</div>
+        <h3 style="font-size:1.1rem;font-weight:700;margin-bottom:6px">听力训练</h3>
+        <p style="font-size:0.85rem;color:var(--text2)">多场景听力材料，可调速播放，逐步提升听力水平</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Stats Banner -->
+  <section class="section" style="text-align:center">
+    <div style="display:flex;justify-content:center;gap:4rem;flex-wrap:wrap;padding:3rem 0">
+      <div><div style="font-size:2.5rem;font-weight:800;background:linear-gradient(135deg,var(--primary-light),var(--secondary));-webkit-background-clip:text;-webkit-text-fill-color:transparent">50,000+</div><div style="color:var(--text3);font-size:0.9rem;margin-top:4px">活跃学习者</div></div>
+      <div><div style="font-size:2.5rem;font-weight:800;background:linear-gradient(135deg,var(--primary-light),var(--secondary));-webkit-background-clip:text;-webkit-text-fill-color:transparent">5</div><div style="color:var(--text3);font-size:0.9rem;margin-top:4px">语种支持</div></div>
+      <div><div style="font-size:2.5rem;font-weight:800;background:linear-gradient(135deg,var(--primary-light),var(--secondary));-webkit-background-clip:text;-webkit-text-fill-color:transparent">1,200+</div><div style="color:var(--text3);font-size:0.9rem;margin-top:4px">精选课程</div></div>
+      <div><div style="font-size:2.5rem;font-weight:800;background:linear-gradient(135deg,var(--primary-light),var(--secondary));-webkit-background-clip:text;-webkit-text-fill-color:transparent">98%</div><div style="color:var(--text3);font-size:0.9rem;margin-top:4px">好评率</div></div>
+    </div>
+  </section>
+</div>
+
+<!-- ====== COURSES PAGE ====== -->
+<div class="page" id="page-courses">
+  <section class="section">
+    <div class="section-header">
+      <span class="section-tag">分级课程</span>
+      <h2 class="section-title">系统化分级课程体系</h2>
+      <p class="section-desc">从入门到精通，科学分级，循序渐进掌握目标语言</p>
+    </div>
+    <div class="course-filters">
+      <button class="filter-btn active" onclick="filterCourses('all')">全部</button>
+      <button class="filter-btn" onclick="filterCourses('en')">🇬🇧 英语</button>
+      <button class="filter-btn" onclick="filterCourses('ja')">🇯🇵 日语</button>
+      <button class="filter-btn" onclick="filterCourses('ko')">🇰🇷 韩语</button>
+      <button class="filter-btn" onclick="filterCourses('fr')">🇫🇷 法语</button>
+      <button class="filter-btn" onclick="filterCourses('de')">🇩🇪 德语</button>
+    </div>
+    <div class="course-grid" id="courseGrid"></div>
+  </section>
+</div>
+
+<!-- ====== LEARN PAGE ====== -->
+<div class="page" id="page-learn">
+  <section class="section">
+    <div class="section-header">
+      <span class="section-tag">互动学习</span>
+      <h2 class="section-title">沉浸式学习模块</h2>
+      <p class="section-desc">选择学习模式，开启高效互动学习</p>
+    </div>
+    
+    <!-- Language & Level Selector -->
+    <div style="display:flex;gap:12px;justify-content:center;margin-bottom:2rem;flex-wrap:wrap">
+      <select class="form-input" style="width:auto;padding:8px 16px" id="learnLang" onchange="updateLearnContent()">
+        <option value="en">🇬🇧 英语</option>
+        <option value="ja">🇯🇵 日语</option>
+        <option value="ko">🇰🇷 韩语</option>
+        <option value="fr">🇫🇷 法语</option>
+        <option value="de">🇩🇪 德语</option>
+      </select>
+      <select class="form-input" style="width:auto;padding:8px 16px" id="learnLevel" onchange="updateLearnContent()">
+        <option value="beginner">入门级 (A1)</option>
+        <option value="elementary">基础级 (A2)</option>
+        <option value="intermediate">进阶级 (B1)</option>
+        <option value="upper">中高级 (B2)</option>
+        <option value="advanced">高级 (C1)</option>
+      </select>
+    </div>
+
+    <div class="learn-tabs">
+      <button class="learn-tab active" data-tab="vocab" onclick="switchLearnTab('vocab')">📖 单词记忆</button>
+      <button class="learn-tab" data-tab="grammar" onclick="switchLearnTab('grammar')">✏️ 语法练习</button>
+      <button class="learn-tab" data-tab="speaking" onclick="switchLearnTab('speaking')">🎤 口语跟读</button>
+      <button class="learn-tab" data-tab="listening" onclick="switchLearnTab('listening')">🎧 听力训练</button>
+    </div>
+
+    <!-- Vocab Panel -->
+    <div class="learn-panel active" id="panel-vocab">
+      <div class="vocab-container">
+        <div class="vocab-card" id="vocabCard">
+          <div class="vocab-word" id="vocabWord">Hello</div>
+          <div class="vocab-phonetic" id="vocabPhonetic">/həˈloʊ/</div>
+          <div class="vocab-meaning" id="vocabMeaning">你好；喂</div>
+          <div class="vocab-example" id="vocabExample">"Hello, how are you today?"</div>
+        </div>
+        <div class="vocab-counter">
+          <span id="vocabCurrent">1</span> / <span id="vocabTotal">10</span>
+        </div>
+        <div class="vocab-progress"><div class="vocab-progress-bar" id="vocabProgressBar" style="width:10%"></div></div>
+        <div class="vocab-controls">
+          <button class="vocab-btn dont-know" onclick="vocabMark(false)" title="不认识">✗</button>
+          <button class="vocab-btn flip" onclick="flipVocabCard()" title="翻转">🔄</button>
+          <button class="vocab-btn know" onclick="vocabMark(true)" title="认识">✓</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Grammar Panel -->
+    <div class="learn-panel" id="panel-grammar">
+      <div class="grammar-container">
+        <div class="grammar-question" id="grammarQ">
+          <div class="grammar-q-text" id="grammarQText">She ___ to school every day.</div>
+          <div class="grammar-options" id="grammarOptions"></div>
+          <div class="grammar-explanation" id="grammarExplanation"></div>
+        </div>
+        <div class="grammar-stats">
+          <div class="grammar-stat"><div class="grammar-stat-val" id="grammarCorrect">0</div><div class="grammar-stat-label">正确</div></div>
+          <div class="grammar-stat"><div class="grammar-stat-val" id="grammarWrong">0</div><div class="grammar-stat-label">错误</div></div>
+          <div class="grammar-stat"><div class="grammar-stat-val" id="grammarStreak">0</div><div class="grammar-stat-label">连击</div></div>
+        </div>
+        <div style="text-align:center;margin-top:1rem">
+          <button class="btn-primary" onclick="nextGrammarQ()" style="padding:10px 28px;font-size:0.9rem">下一题 →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Speaking Panel -->
+    <div class="learn-panel" id="panel-speaking">
+      <div class="speaking-container">
+        <div class="speaking-card">
+          <div class="speaking-target" id="speakTarget">Hello, nice to meet you!</div>
+          <div class="speaking-target-sub" id="speakTargetSub">你好，很高兴认识你！</div>
+          <div class="speaking-wave" id="speakWave"></div>
+          <button class="speaking-record-btn" id="speakBtn" onclick="toggleRecording()">🎙️</button>
+          <div style="font-size:0.8rem;color:var(--text3);margin-top:8px" id="speakHint">点击按钮开始跟读</div>
+        </div>
+        <div class="speaking-result" id="speakResult">
+          <div class="speaking-score" id="speakScore"></div>
+          <div class="speaking-hint" id="speakResultHint"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Listening Panel -->
+    <div class="learn-panel" id="panel-listening">
+      <div class="listening-container">
+        <div class="listening-card">
+          <div class="listening-speed">
+            <button class="speed-btn" onclick="setSpeed(0.5)">0.5x</button>
+            <button class="speed-btn active" onclick="setSpeed(1)">1x</button>
+            <button class="speed-btn" onclick="setSpeed(1.5)">1.5x</button>
+            <button class="speed-btn" onclick="setSpeed(2)">2x</button>
+          </div>
+          <button class="listening-play" id="listenPlayBtn" onclick="playListening()">▶</button>
+          <div style="font-size:0.9rem;color:var(--text2);margin-bottom:1rem" id="listenInstruction">听录音，选择正确的翻译</div>
+          <div class="listening-answers" id="listenAnswers"></div>
+          <div class="listening-transcript" id="listenTranscript"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ====== PROGRESS PAGE ====== -->
+<div class="page" id="page-progress">
+  <section class="section">
+    <div class="section-header">
+      <span class="section-tag">学习进度</span>
+      <h2 class="section-title">追踪你的成长轨迹</h2>
+      <p class="section-desc">数据驱动，清晰掌握每一步学习进展</p>
+    </div>
+    
+    <div class="streak-card">
+      <div class="streak-fire">🔥</div>
+      <div class="streak-info">
+        <h3>连续学习 <span id="streakCount">7</span> 天</h3>
+        <p>保持学习节奏，你正在超越 82% 的学习者！</p>
+        <div class="streak-days" id="streakDays"></div>
+      </div>
+    </div>
+
+    <div class="progress-overview" id="progressStats"></div>
+    
+    <div class="progress-charts">
+      <div class="chart-card">
+        <h3>📊 各语言进度</h3>
+        <div class="bar-chart" id="langProgressChart"></div>
+      </div>
+      <div class="chart-card">
+        <h3>📅 学习热力图</h3>
+        <div class="heatmap" id="heatmap"></div>
+        <div class="heatmap-labels"><span>周一</span><span>周二</span><span>周三</span><span>周四</span><span>周五</span><span>周六</span><span>周日</span></div>
+      </div>
+    </div>
+
+    <!-- Achievements -->
+    <div class="chart-card">
+      <h3>🏆 成就系统</h3>
+      <div class="achievements-grid" id="achievementsGrid"></div>
+    </div>
+  </section>
+</div>
+
+<!-- ====== PATH PAGE ====== -->
+<div class="page" id="page-path">
+  <section class="section">
+    <div class="section-header">
+      <span class="section-tag">个性化路径</span>
+      <h2 class="section-title">定制你的学习之路</h2>
+      <p class="section-desc">基于你的水平和目标，智能推荐最优学习路径</p>
+    </div>
+
+    <div class="path-container">
+      <div class="path-assessment">
+        <h3>🎯 选择你的学习目标与当前水平</h3>
+        <div style="margin-bottom:1.5rem">
+          <div class="form-label" style="margin-bottom:8px">目标语言</div>
+          <div class="assessment-options" id="pathLangOptions">
+            <div class="assessment-opt selected" data-value="en" onclick="selectAssessment(this,'pathLang')"><div class="icon">🇬🇧</div><div class="label">英语</div></div>
+            <div class="assessment-opt" data-value="ja" onclick="selectAssessment(this,'pathLang')"><div class="icon">🇯🇵</div><div class="label">日语</div></div>
+            <div class="assessment-opt" data-value="ko" onclick="selectAssessment(this,'pathLang')"><div class="icon">🇰🇷</div><div class="label">韩语</div></div>
+            <div class="assessment-opt" data-value="fr" onclick="selectAssessment(this,'pathLang')"><div class="icon">🇫🇷</div><div class="label">法语</div></div>
+            <div class="assessment-opt" data-value="de" onclick="selectAssessment(this,'pathLang')"><div class="icon">🇩🇪</div><div class="label">德语</div></div>
+          </div>
+        </div>
+        <div style="margin-bottom:1.5rem">
+          <div class="form-label" style="margin-bottom:8px">当前水平</div>
+          <div class="assessment-options" id="pathLevelOptions">
+            <div class="assessment-opt selected" data-value="beginner" onclick="selectAssessment(this,'pathLevel')"><div class="icon">🌱</div><div class="label">零基础</div><div class="desc">从未接触过</div></div>
+            <div class="assessment-opt" data-value="elementary" onclick="selectAssessment(this,'pathLevel')"><div class="icon">🌿</div><div class="label">初级</div><div class="desc">了解基本表达</div></div>
+            <div class="assessment-opt" data-value="intermediate" onclick="selectAssessment(this,'pathLevel')"><div class="icon">🌳</div><div class="label">中级</div><div class="desc">能日常对话</div></div>
+            <div class="assessment-opt" data-value="advanced" onclick="selectAssessment(this,'pathLevel')"><div class="icon">🏔️</div><div class="label">高级</div><div class="desc">接近流利</div></div>
+          </div>
+        </div>
+        <div>
+          <div class="form-label" style="margin-bottom:8px">学习目标</div>
+          <div class="assessment-options" id="pathGoalOptions">
+            <div class="assessment-opt selected" data-value="travel" onclick="selectAssessment(this,'pathGoal')"><div class="icon">✈️</div><div class="label">旅行沟通</div></div>
+            <div class="assessment-opt" data-value="work" onclick="selectAssessment(this,'pathGoal')"><div class="icon">💼</div><div class="label">职场应用</div></div>
+            <div class="assessment-opt" data-value="exam" onclick="selectAssessment(this,'pathGoal')"><div class="icon">📝</div><div class="label">考试备考</div></div>
+            <div class="assessment-opt" data-value="culture" onclick="selectAssessment(this,'pathGoal')"><div class="icon">🎭</div><div class="label">文化兴趣</div></div>
+          </div>
+        </div>
+        <button class="path-gen-btn" onclick="generatePath()">生成学习路径 ✨</button>
+      </div>
+
+      <div id="pathTimeline" style="display:none">
+        <h3 style="margin-bottom:1.5rem;font-size:1.3rem;font-weight:700">🗺️ 你的个性化学习路径</h3>
+        <div class="path-timeline" id="pathNodes"></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ====== COMMUNITY PAGE ====== -->
+<div class="page" id="page-community">
+  <section class="section">
+    <div class="section-header">
+      <span class="section-tag">社区</span>
+      <h2 class="section-title">学习社区与成就激励</h2>
+      <p class="section-desc">与全球语言学习者交流互动，赢取成就勋章</p>
+    </div>
+
+    <div class="community-grid">
+      <div class="community-main" id="communityPosts"></div>
+      <div class="community-sidebar">
+        <div class="sidebar-card">
+          <h3>🏅 积分排行榜</h3>
+          <div id="leaderboard"></div>
+        </div>
+        <div class="sidebar-card">
+          <h3>🔥 热门话题</h3>
+          <div id="hotTopics"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
 
 <script>
-(function(){
-  /* ===== 数据层 ===== */
-  const STORAGE_KEY = 'notes_app_data';
-  let notes = [];
-  let activeId = null;
-  let saveTimer = null;
+// ========== Data Store ==========
+const APP_KEY = 'linguaverse_';
 
-  function loadData() {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) { notes = JSON.parse(raw); if (!Array.isArray(notes)) notes = []; }
-    } catch (_) { notes = []; }
+const LANG_NAMES = {en:'英语',ja:'日语',ko:'韩语',fr:'法语',de:'德语'};
+const LANG_FLAGS = {en:'🇬🇧',ja:'🇯🇵',ko:'🇰🇷',fr:'🇫🇷',de:'🇩🇪'};
+const LEVEL_NAMES = {beginner:'入门级 A1',elementary:'基础级 A2',intermediate:'进阶级 B1',upper:'中高级 B2',advanced:'高级 C1'};
+
+// Courses Data
+const COURSES = [
+  {id:1,lang:'en',level:'beginner',title:'英语零基础入门',sub:'从ABC开始，建立英语根基',lessons:24,hours:12,img:'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=modern%20english%20learning%20classroom%20with%20books%20and%20digital%20screen%2C%20soft%20blue%20lighting&image_size=landscape_4_3',progress:65},
+  {id:2,lang:'en',level:'elementary',title:'日常英语会话',sub:'掌握生活中最常用的英语表达',lessons:30,hours:15,img:'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=people%20chatting%20in%20a%20cozy%20cafe%2C%20warm%20atmosphere&image_size=landscape_4_3',progress:40},
+  {id:3,lang:'en',level:'intermediate',title:'商务英语精讲',sub:'职场英语，邮件会议一站通',lessons:36,hours:20,img:'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=professional%20business%20meeting%20in%20modern%20office%2C%20sleek%20design&image_size=landscape_4_3',progress:15},
+  {id:4,lang:'ja',level:'beginner',title:'日语五十音图',sub:'平假名与片假名轻松掌握',lessons:16,hours:8,img:'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=traditional%20japanese%20room%20with%20cherry%20blossoms%20and%20calligraphy&image_size=landscape_4_3',progress:80},
+  {id:5,lang:'ja',level:'elementary',title:'日语基础语法',sub:'掌握核心语法框架',lessons:28,hours:14,img:'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=japanese%20temple%20with%20red%20torii%20gate%2C%20peaceful%20atmosphere&image_size=landscape_4_3',progress:30},
+  {id:6,lang:'ja',level:'intermediate',title:'日企职场日语',sub:'敬语与商务表达专修',lessons:32,hours:18,img:'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=tokyo%20cityscape%20at%20night%20with%20neon%20lights%2C%20vibrant&image_size=landscape_4_3',progress:0},
+  {id:7,lang:'ko',level:'beginner',title:'韩语发音入门',sub:'韩文字母与基础发音规则',lessons:18,hours:9,img:'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=korean%20hanbok%20traditional%20dress%20with%20palace%20background&image_size=landscape_4_3',progress:55},
+  {id:8,lang:'ko',level:'elementary',title:'韩语日常会话',sub:'韩剧同款日常表达',lessons:26,hours:13,img:'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=korean%20street%20food%20market%20bustling%20with%20people&image_size=landscape_4_3',progress:20},
+  {id:9,lang:'fr',level:'beginner',title:'法语基础入门',sub:'浪漫法语，从零开始',lessons:20,hours:10,img:'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=eiffel%20tower%20paris%20with%20cafe%20terrace%2C%20romantic%20mood&image_size=landscape_4_3',progress:10},
+  {id:10,lang:'de',level:'beginner',title:'德语基础入门',sub:'严谨德语，系统学习',lessons:22,hours:11,img:'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt%20=german%20castle%20neuschwanstein%20with%20alpine%20scenery&image_size=landscape_4_3',progress:0},
+];
+
+// Vocab Data
+const VOCAB_DATA = {
+  en: {
+    beginner: [
+      {word:'Hello',phonetic:'/həˈloʊ/',meaning:'你好；喂',example:'Hello, how are you today?'},
+      {word:'Thank you',phonetic:'/θæŋk juː/',meaning:'谢谢',example:'Thank you for your help!'},
+      {word:'Goodbye',phonetic:'/ɡʊdˈbaɪ/',meaning:'再见',example:'Goodbye, see you tomorrow!'},
+      {word:'Please',phonetic:'/pliːz/',meaning:'请',example:'Please sit down.'},
+      {word:'Sorry',phonetic:'/ˈsɑːri/',meaning:'对不起',example:'Sorry, I\'m late.'},
+      {word:'Friend',phonetic:'/frend/',meaning:'朋友',example:'She is my best friend.'},
+      {word:'Water',phonetic:'/ˈwɔːtər/',meaning:'水',example:'Can I have a glass of water?'},
+      {word:'Happy',phonetic:'/ˈhæpi/',meaning:'快乐的',example:'I feel so happy today!'},
+      {word:'Family',phonetic:'/ˈfæməli/',meaning:'家庭',example:'My family lives in Beijing.'},
+      {word:'Love',phonetic:'/lʌv/',meaning:'爱',example:'I love learning languages!'}
+    ],
+    elementary: [
+      {word:'Achieve',phonetic:'/əˈtʃiːv/',meaning:'实现；达到',example:'She achieved her goal of learning Japanese.'},
+      {word:'Communicate',phonetic:'/kəˈmjuːnɪkeɪt/',meaning:'沟通；交流',example:'We communicate via email daily.'},
+      {word:'Experience',phonetic:'/ɪkˈspɪriəns/',meaning:'经验；经历',example:'It was an amazing experience.'},
+      {word:'Improve',phonetic:'/ɪmˈpruːv/',meaning:'改善；提高',example:'I want to improve my speaking skills.'},
+      {word:'Opportunity',phonetic:'/ˌɑːpərˈtuːnəti/',meaning:'机会',example:'This is a great opportunity for you.'},
+      {word:'Challenge',phonetic:'/ˈtʃælɪndʒ/',meaning:'挑战',example:'Learning a new language is a challenge.'},
+      {word:'Confidence',phonetic:'/ˈkɑːnfɪdəns/',meaning:'信心',example:'Practice builds confidence.'},
+      {word:'Determine',phonetic:'/dɪˈtɜːrmɪn/',meaning:'决定；确定',example:'I am determined to learn Korean.'},
+      {word:'Environment',phonetic:'/ɪnˈvaɪrənmənt/',meaning:'环境',example:'A good learning environment matters.'},
+      {word:'Knowledge',phonetic:'/ˈnɑːlɪdʒ/',meaning:'知识',example:'Knowledge is power.'}
+    ],
+    intermediate: [
+      {word:'Accomplish',phonetic:'/əˈkɑːmplɪʃ/',meaning:'完成；实现',example:'She accomplished all her tasks.'},
+      {word:'Comprehensive',phonetic:'/ˌkɑːmprɪˈhensɪv/',meaning:'全面的；综合的',example:'A comprehensive study of the language.'},
+      {word:'Distinguish',phonetic:'/dɪˈstɪŋɡwɪʃ/',meaning:'区分；辨别',example:'Can you distinguish the two accents?'},
+      {word:'Elaborate',phonetic:'/ɪˈlæbəreɪt/',meaning:'详尽阐述',example:'Could you elaborate on that point?'},
+      {word:'Fluctuate',phonetic:'/ˈflʌktʃueɪt/',meaning:'波动；起伏',example:'Prices fluctuate throughout the year.'},
+      {word:'Legitimate',phonetic:'/lɪˈdʒɪtɪmət/',meaning:'合法的；正当的',example:'That\'s a legitimate concern.'},
+      {word:'Persevere',phonetic:'/ˌpɜːrsəˈvɪr/',meaning:'坚持',example:'You must persevere to succeed.'},
+      {word:'Substantiate',phonetic:'/səbˈstænʃieɪt/',meaning:'证实',example:'Please substantiate your claims.'},
+      {word:'Versatile',phonetic:'/ˈvɜːrsətl/',meaning:'多才多艺的',example:'She is a versatile learner.'},
+      {word:'Undertake',phonetic:'/ˌʌndərˈteɪk/',meaning:'承担；着手',example:'He undertook the project willingly.'}
+    ]
+  },
+  ja: {
+    beginner: [
+      {word:'こんにちは',phonetic:'Konnichiwa',meaning:'你好',example:'こんにちは、元気ですか？'},
+      {word:'ありがとう',phonetic:'Arigatou',meaning:'谢谢',example:'ありがとう、助かりました！'},
+      {word:'さようなら',phonetic:'Sayounara',meaning:'再见',example:'さようなら、また会いましょう。'},
+      {word:'すみません',phonetic:'Sumimasen',meaning:'对不起/打扰了',example:'すみません、道を教えてください。'},
+      {word:'おはよう',phonetic:'Ohayou',meaning:'早上好',example:'おはようございます！'},
+      {word:'食べる',phonetic:'Taberu',meaning:'吃',example:'朝ごはんを食べます。'},
+      {word:'飲む',phonetic:'Nomu',meaning:'喝',example:'水を飲みましょう。'},
+      {word:'見る',phonetic:'Miru',meaning:'看',example:'テレビを見ます。'},
+      {word:'行く',phonetic:'Iku',meaning:'去',example:'学校に行きます。'},
+      {word:'来る',phonetic:'Kuru',meaning:'来',example:'友達が来ます。'}
+    ],
+    elementary: [
+      {word:'勉強する',phonetic:'Benkyou suru',meaning:'学习',example:'毎日日本語を勉強しています。'},
+      {word:'働く',phonetic:'Hataraku',meaning:'工作',example:'会社で働いています。'},
+      {word:'買い物',phonetic:'Kaimono',meaning:'购物',example:'週末に買い物に行きます。'},
+      {word:'約束',phonetic:'Yakusoku',meaning:'约定',example:'明日の約束を忘れないで。'},
+      {word:'経験',phonetic:'Keiken',meaning:'经验',example:'良い経験になりました。'},
+      {word:'挑戦',phonetic:'Chousen',meaning:'挑战',example:'新しいことに挑戦しましょう。'},
+      {word:'努力',phonetic:'Doryoku',meaning:'努力',example:'努力すれば必ず上達します。'},
+      {word:'趣味',phonetic:'Shumi',meaning:'爱好',example:'私の趣味は読書です。'},
+      {word:'文化',phonetic:'Bunka',meaning:'文化',example:'日本文化に興味があります。'},
+      {word:'質問',phonetic:'Shitsumon',meaning:'问题/提问',example:'質問がありますか？'}
+    ]
+  },
+  ko: {
+    beginner: [
+      {word:'안녕하세요',phonetic:'Annyeonghaseyo',meaning:'你好',example:'안녕하세요, 만나서 반갑습니다.'},
+      {word:'감사합니다',phonetic:'Gamsahamnida',meaning:'谢谢',example:'도와주셔서 감사합니다.'},
+      {word:'미안합니다',phonetic:'Mianhamnida',meaning:'对不起',example:'늦어서 미안합니다.'},
+      {word:'네',phonetic:'Ne',meaning:'是/好的',example:'네, 알겠습니다.'},
+      {word:'물',phonetic:'Mul',meaning:'水',example:'물 한 잔 주세요.'},
+      {word:'친구',phonetic:'Chingu',meaning:'朋友',example:'이 사람은 제 친구입니다.'},
+      {word:'사랑',phonetic:'Sarang',meaning:'爱',example:'사랑해요!'},
+      {word:'음식',phonetic:'Eumsik',meaning:'食物',example:'한국 음식을 좋아해요.'},
+      {word:'공부',phonetic:'Gongbu',meaning:'学习',example:'한국어를 공부해요.'},
+      {word:'행복',phonetic:'Haengbok',meaning:'幸福',example:'지금 정말 행복해요.'}
+    ]
+  },
+  fr: {
+    beginner: [
+      {word:'Bonjour',phonetic:'/bɔ̃ʒuʁ/',meaning:'你好',example:'Bonjour, comment allez-vous?'},
+      {word:'Merci',phonetic:'/mɛʁsi/',meaning:'谢谢',example:'Merci beaucoup!'},
+      {word:'Au revoir',phonetic:'/o ʁə.vwaʁ/',meaning:'再见',example:'Au revoir, à demain!'},
+      {word:'Oui',phonetic:'/wi/',meaning:'是',example:'Oui, je comprends.'},
+      {word:'Amour',phonetic:'/amuʁ/',meaning:'爱',example:'L\'amour est beau.'},
+      {word:'Maison',phonetic:'/mɛzɔ̃/',meaning:'家',example:'Ma maison est petite.'},
+      {word:'Ami',phonetic:'/ami/',meaning:'朋友',example:'C\'est mon ami.'},
+      {word:'Livre',phonetic:'/livʁ/',meaning:'书',example:'Je lis un livre.'}
+    ]
+  },
+  de: {
+    beginner: [
+      {word:'Hallo',phonetic:'/ˈhalo/',meaning:'你好',example:'Hallo, wie geht es dir?'},
+      {word:'Danke',phonetic:'/ˈdaŋkə/',meaning:'谢谢',example:'Danke schön!'},
+      {word:'Bitte',phonetic:'/ˈbɪtə/',meaning:'请/不客气',example:'Bitte schön!'},
+      {word:'Ja',phonetic:'/jaː/',meaning:'是',example:'Ja, natürlich.'},
+      {word:'Freund',phonetic:'/fʁɔɪ̯nt/',meaning:'朋友',example:'Er ist mein Freund.'},
+      {word:'Buch',phonetic:'/buːx/',meaning:'书',example:'Ich lese ein Buch.'},
+      {word:'Liebe',phonetic:'/ˈliːbə/',meaning:'爱',example:'Liebe ist wunderbar.'},
+      {word:'Wasser',phonetic:'/ˈvasɐ/',meaning:'水',example:'Ich trinke Wasser.'}
+    ]
   }
+};
 
-  function saveData() { localStorage.setItem(STORAGE_KEY, JSON.stringify(notes)); }
-
-  function generateId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
-
-  /* ===== DOM ===== */
-  const $ = id => document.getElementById(id);
-  const noteListEl     = $('noteList');
-  const noteCountEl    = $('noteCount');
-  const editor         = $('editor');
-  const editorEmpty    = $('editorEmpty');
-  const editorHeader   = $('editorHeader');
-  const editorBody     = $('editorBody');
-  const editorFooter   = $('editorFooter');
-  const toolbar        = $('toolbar');
-  const titleInput     = $('titleInput');
-  const contentArea    = $('contentArea');
-  const charCount      = $('charCount');
-  const saveIndicator  = $('saveIndicator');
-  const saveText       = $('saveText');
-  const btnNew         = $('btnNew');
-
-  /* ===== 渲染 ===== */
-  function render() {
-    const sorted = [...notes].sort((a, b) => b.updatedAt - a.updatedAt);
-    noteCountEl.textContent = sorted.length > 0 ? ' ' + sorted.length : '';
-
-    if (sorted.length === 0) {
-      noteListEl.classList.add('empty');
-      noteListEl.innerHTML = ''
-        + '<div class="empty-state">'
-        + '<div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><polyline points="13 2 13 9 20 9"/></svg></div>'
-        + '<div class="empty-title">还没有笔记</div><div class="empty-desc">点击右上角 <b>+</b> 创建第一篇</div>'
-        + '</div>';
-    } else {
-      noteListEl.classList.remove('empty');
-      noteListEl.innerHTML = sorted.map(n => {
-        const activeCls = n.id === activeId ? ' active' : '';
-        const title = n.title || '无标题';
-        const preview = n.content.replace(/\n/g, ' ').slice(0, 60) || '空笔记';
-        const time = formatTime(n.updatedAt);
-        return '<div class="note-item' + activeCls + '" data-id="' + n.id + '">'
-          + '<div class="title">' + escapeHtml(title) + '</div>'
-          + '<div class="preview">' + escapeHtml(preview) + '</div>'
-          + '<div class="time">' + time + '</div>'
-          + '<button class="btn-del" data-del="' + n.id + '" title="删除"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>'
-          + '</div>';
-      }).join('');
-    }
-
-    renderEditor();
+// Grammar Data
+const GRAMMAR_DATA = {
+  en: {
+    beginner: [
+      {q:'She ___ a student.',opts:['am','is','are','be'],answer:1,explain:'主语 She 是第三人称单数，动词用 is。'},
+      {q:'They ___ to school every day.',opts:['go','goes','going','gone'],answer:0,explain:'主语 They 是复数，一般现在时动词用原形 go。'},
+      {q:'I ___ happy today.',opts:['am','is','are','be'],answer:0,explain:'主语 I 搭配 am。'},
+      {q:'He ___ like pizza.',opts:['don\'t','doesn\'t','isn\'t','aren\'t'],answer:1,explain:'第三人称单数 He 的否定用 doesn\'t。'},
+      {q:'We ___ friends.',opts:['am','is','are','be'],answer:2,explain:'主语 We 是复数，用 are。'}
+    ],
+    elementary: [
+      {q:'She has ___ to the store.',opts:['go','went','gone','going'],answer:2,explain:'has/have + 过去分词构成现在完成时，gone 是 go 的过去分词。'},
+      {q:'If I ___ rich, I would travel the world.',opts:['am','was','were','be'],answer:2,explain:'虚拟语气中 if 从句用 were（不论人称）。'},
+      {q:'The book ___ by her last year.',opts:['wrote','was written','written','is writing'],answer:1,explain:'被动语态：was/were + 过去分词。'},
+      {q:'He asked me where I ___.',opts:['live','lived','living','lives'],answer:1,explain:'间接引语中时态要一致，主句过去时，从句也用过去时。'},
+      {q:'I wish I ___ speak Japanese.',opts:['can','could','will','would'],answer:1,explain:'wish 后接虚拟语气，用 could 表示"能够"。'}
+    ]
+  },
+  ja: {
+    beginner: [
+      {q:'私は学生___。',opts:['だ','な','の','か'],answer:0,explain:'名词+だ 构成判断句，表示"是"。'},
+      {q:'これは本___。',opts:['だ','の','な','か'],answer:0,explain:'「これは本だ」= 这是书。'},
+      {q:'毎日日本語___勉強します。',opts:['を','が','に','で'],answer:0,explain:'动作的直接对象用助词「を」。'},
+      {q:'学校___行きます。',opts:['を','が','に','で'],answer:2,explain:'移动的方向/目的地用助词「に」。'},
+      {q:'友達___手紙を書きました。',opts:['を','が','に','で'],answer:2,explain:'接受动作的对象用助词「に」。'}
+    ]
+  },
+  ko: {
+    beginner: [
+      {q:'저___ 학생입니다.',opts:['는','가','을','에'],answer:0,explain:'저(我) + 는 是主题助词，表示句子的主题。'},
+      {q:'사과___ 먹어요.',opts:['는','가','을','에'],answer:2,explain:'을/를 是宾语助词，表示动作的对象。'},
+      {q:'학교___ 가요.',opts:['는','가','을','에'],answer:3,explain:'에 是方向助词，表示去的方向。'},
+      {q:'한국어___ 공부해요.',opts:['는','가','을','에'],answer:2,explain:'공부하다 的对象用 을/를。'},
+      {q:'오늘___ 날씨가 좋아요.',opts:['는','가','을','에'],answer:0,explain:'오늘(今天) + 는 表示时间主题。'}
+    ]
   }
+};
 
-  function renderEditor() {
-    const note = activeId ? notes.find(n => n.id === activeId) : null;
-    if (!note) {
-      editor.classList.add('empty');
-      editorEmpty.hidden  = false;
-      toolbar.hidden      = true;
-      editorHeader.hidden = true;
-      editorBody.hidden   = true;
-      editorFooter.hidden = true;
-      return;
-    }
-    editor.classList.remove('empty');
-    editorEmpty.hidden  = true;
-    toolbar.hidden      = false;
-    editorHeader.hidden = false;
-    editorBody.hidden   = false;
-    editorFooter.hidden = false;
-
-    if (titleInput.value !== note.title) titleInput.value = note.title;
-    if (contentArea.value !== note.content) contentArea.value = note.content;
-    updateCharCount();
-    updateSaveState(false);
+// Speaking Data
+const SPEAKING_DATA = {
+  en: {
+    beginner: [
+      {text:'Hello, nice to meet you!',sub:'你好，很高兴认识你！'},
+      {text:'How are you today?',sub:'你今天好吗？'},
+      {text:'My name is John.',sub:'我的名字叫约翰。'},
+      {text:'I like learning English.',sub:'我喜欢学习英语。'},
+      {text:'Can you help me, please?',sub:'你能帮帮我吗？'}
+    ],
+    elementary: [
+      {text:'I have been studying English for two years.',sub:'我已经学英语两年了。'},
+      {text:'Could you please speak more slowly?',sub:'请你可以说慢一点吗？'},
+      {text:'What do you think about this idea?',sub:'你觉得这个想法怎么样？'},
+      {text:'I look forward to hearing from you.',sub:'期待收到你的回复。'},
+      {text:'It depends on the situation.',sub:'这取决于具体情况。'}
+    ]
+  },
+  ja: {
+    beginner: [
+      {text:'はじめまして、よろしくお願いします。',sub:'初次见面，请多关照。'},
+      {text:'今日はいい天気ですね。',sub:'今天天气真好呢。'},
+      {text:'日本語を勉強しています。',sub:'我正在学习日语。'},
+      {text:'お元気ですか。',sub:'你好吗？'},
+      {text:'どうもありがとうございます。',sub:'非常感谢。'}
+    ]
+  },
+  ko: {
+    beginner: [
+      {text:'안녕하세요, 만나서 반갑습니다.',sub:'你好，很高兴认识你。'},
+      {text:'한국어를 공부하고 있어요.',sub:'我正在学习韩语。'},
+      {text:'오늘 날씨가 정말 좋아요.',sub:'今天天气真好。'},
+      {text:'도와주셔서 감사합니다.',sub:'谢谢你的帮助。'},
+      {text:'맛있게 드세요!',sub:'请慢用！'}
+    ]
   }
+};
 
-  function updateCharCount() { charCount.textContent = contentArea.value.length + ' 字'; }
-
-  function updateSaveState(isDirty) {
-    if (isDirty) {
-      saveIndicator.className = 'save-indicator saving';
-      saveText.textContent = '保存中...';
-    } else {
-      saveIndicator.className = 'save-indicator';
-      saveText.textContent = '已保存';
-    }
+// Listening Data
+const LISTENING_DATA = {
+  en: {
+    beginner: [
+      {text:'What is your name?',answers:['你叫什么名字？','你好吗？','你多大了？','你住在哪里？'],correct:0},
+      {text:'I would like a cup of coffee, please.',answers:['我想要一杯茶。','我想要一杯咖啡。','我想要一瓶水。','我想要一杯果汁。'],correct:1},
+      {text:'The weather is beautiful today.',answers:['今天天气不好。','明天天气很好。','今天天气很好。','昨天天气不错。'],correct:2},
+      {text:'She goes to school by bus.',answers:['她开车去上学。','她坐公交车去上学。','她走路去上学。','她骑车去上学。'],correct:1},
+      {text:'Can I borrow your pen?',answers:['我可以借你的书吗？','我可以借你的笔吗？','我可以借你的手机吗？','我可以借你的电脑吗？'],correct:1}
+    ],
+    elementary: [
+      {text:'I have been waiting for this moment for a long time.',answers:['我等这一刻很久了。','我刚到一会儿。','我不想再等了。','这是最好的时刻。'],correct:0},
+      {text:'The meeting has been postponed until next Monday.',answers:['会议提前到了周一。','会议被取消。','会议推迟到了下周一。','会议正在召开。'],correct:2}
+    ]
+  },
+  ja: {
+    beginner: [
+      {text:'今日は何時に起きましたか。',answers:['你今天几点起的床？','你今天吃的什么？','你今天去哪里？','你今天做了什么？'],correct:0},
+      {text:'東京タワーは高いですね。',answers:['东京塔很矮。','东京塔很高。','东京塔很漂亮。','东京塔很远。'],correct:1}
+    ]
+  },
+  ko: {
+    beginner: [
+      {text:'오늘 점심에 뭐 먹을까요?',answers:['今天早餐吃什么？','今天晚餐吃什么？','今天午餐吃什么？','今天零食吃什么？'],correct:2},
+      {text:'주말에 영화를 보러 갈까요?',answers:['周末去购物吗？','周末去看电影吗？','周末去散步吗？','周末去运动吗？'],correct:1}
+    ]
   }
+};
 
-  function formatTime(ts) {
-    if (!ts) return '';
-    const d = new Date(ts); const now = new Date();
-    const pad = n => String(n).padStart(2, '0');
-    if (d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate())
-      return pad(d.getHours()) + ':' + pad(d.getMinutes());
-    const yest = new Date(now); yest.setDate(yest.getDate() - 1);
-    if (d.getFullYear() === yest.getFullYear() && d.getMonth() === yest.getMonth() && d.getDate() === yest.getDate())
-      return '昨天 ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
-    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+// Community Posts
+const COMMUNITY_POSTS = [
+  {user:'小明',avatar:'🧑',time:'2小时前',tag:'日语学习',tagColor:'badge-ja',body:'今天终于把五十音图全部背下来了！分享一下我的记忆方法：把平假名和片假名分成5组，每组用联想记忆法，每天花20分钟复习。坚持了一周终于搞定了！🎉',likes:42,comments:12},
+  {user:'Yuki',avatar:'👩',time:'5小时前',tag:'英语学习',tagColor:'badge-en',body:'推荐一个超好用的英语听力训练方法：先用0.5倍速听写全文，再对照原文纠正，最后1.2倍速跟读3遍。一个月下来听力提升超明显！',likes:67,comments:23},
+  {user:'韩语达人',avatar:'👨',time:'8小时前',tag:'韩语学习',tagColor:'badge-ko',body:'有没有小伙伴一起组队学韩语？打算用3个月时间冲TOPIK中级，每天互相监督打卡！感兴趣的评论区扣1 💪',likes:35,comments:31},
+  {user:'法语小站',avatar:'👩‍🦰',time:'1天前',tag:'法语学习',tagColor:'badge-fr',body:'学法语发音真的太有意思了，小舌音练了一周终于能发出了！分享一下技巧：含一口水仰头发"啊"的声音，反复练习就能找到感觉~',likes:28,comments:9},
+  {user:'语言控',avatar:'🧑‍💻',time:'2天前',tag:'学习方法',tagColor:'badge-en',body:'多语种同时学习是什么体验？我目前在学英语和日语，发现日语中的外来语和英语关联很大，一起学反而事半功倍！',likes:53,comments:18}
+];
+
+// Leaderboard
+const LEADERBOARD = [
+  {name:'Yuki',xp:12800},{name:'语言控',xp:9560},{name:'小明',xp:8920},{name:'韩语达人',xp:7450},{name:'法语小站',xp:6300}
+];
+
+// Hot Topics
+const HOT_TOPICS = [
+  {title:'零基础学日语的最佳路线是什么？',meta:'328 讨论'},{title:'如何突破英语口语瓶颈？',meta:'256 讨论'},{title:'韩语TOPIK备考经验分享',meta:'189 讨论'},{title:'多语种学习者的时间管理',meta:'142 讨论'},{title:'法语发音入门常见问题',meta:'98 讨论'}
+];
+
+// Achievements
+const ACHIEVEMENTS = [
+  {icon:'🌱',name:'初学者',desc:'完成第一节课',unlocked:true},
+  {icon:'🔥',name:'连续7天',desc:'连续学习7天',unlocked:true},
+  {icon:'📖',name:'词汇达人',desc:'掌握100个单词',unlocked:true},
+  {icon:'✏️',name:'语法新星',desc:'语法正确率90%',unlocked:true},
+  {icon:'🎤',name:'口语初试',desc:'完成首次口语练习',unlocked:true},
+  {icon:'🎧',name:'听力先锋',desc:'完成10次听力训练',unlocked:true},
+  {icon:'🏆',name:'学霸养成',desc:'连续学习30天',unlocked:false},
+  {icon:'💎',name:'词汇大师',desc:'掌握500个单词',unlocked:false},
+  {icon:'🌟',name:'全能选手',desc:'四模块均达80分',unlocked:false},
+  {icon:'👑',name:'语言之王',desc:'掌握2门外语',unlocked:false},
+  {icon:'🎯',name:'精准发音',desc:'口语评分95+',unlocked:false},
+  {icon:'⚡',name:'闪电学习',desc:'单日学习2小时',unlocked:false}
+];
+
+// ========== App State ==========
+let currentUser = JSON.parse(localStorage.getItem(APP_KEY+'user') || 'null');
+let vocabIndex = 0;
+let vocabFlipped = false;
+let grammarScore = {correct:0,wrong:0,streak:0};
+let isRecording = false;
+let currentSpeed = 1;
+let listeningAnswered = false;
+
+// ========== Particles Background ==========
+(function initParticles(){
+  const c = document.getElementById('particles-canvas');
+  const ctx = c.getContext('2d');
+  let particles = [];
+  function resize(){c.width=window.innerWidth;c.height=window.innerHeight}
+  resize();window.addEventListener('resize',resize);
+  for(let i=0;i<60;i++){
+    particles.push({x:Math.random()*c.width,y:Math.random()*c.height,r:Math.random()*2+0.5,dx:(Math.random()-0.5)*0.5,dy:(Math.random()-0.5)*0.5,o:Math.random()*0.5+0.2});
   }
-
-  function escapeHtml(str) {
-    const el = document.createElement('div'); el.textContent = str; return el.innerHTML;
-  }
-
-  /* ===== 操作 ===== */
-  function createNote() {
-    const note = { id: generateId(), title: '', content: '', updatedAt: Date.now() };
-    notes.push(note); saveData(); activeId = note.id; render();
-    requestAnimationFrame(() => { titleInput.focus(); titleInput.select(); });
-  }
-
-  function deleteNote(id) {
-    if (!confirm('确定删除此笔记？')) return;
-    notes = notes.filter(n => n.id !== id);
-    if (activeId === id) activeId = notes.length > 0 ? [...notes].sort((a, b) => b.updatedAt - a.updatedAt)[0].id : null;
-    saveData(); render();
-  }
-
-  function selectNote(id) {
-    if (activeId === id) return;
-    saveCurrentNote(); activeId = id; render();
-    requestAnimationFrame(() => { titleInput.focus(); titleInput.setSelectionRange(0, titleInput.value.length); });
-  }
-
-  function saveCurrentNote() {
-    if (!activeId) return;
-    const note = notes.find(n => n.id === activeId); if (!note) return;
-    const t = titleInput.value.trim(); const c = contentArea.value;
-    if (note.title !== t || note.content !== c) { note.title = t; note.content = c; note.updatedAt = Date.now(); }
-  }
-
-  function saveAndRender() { saveCurrentNote(); saveData(); render(); updateSaveState(false); }
-
-  function debouncedSave() {
-    updateSaveState(true);
-    if (saveTimer) clearTimeout(saveTimer);
-    saveTimer = setTimeout(saveAndRender, 500);
-  }
-
-  /* ===== 工具栏格式化 ===== */
-  function applyFormat(fmt) {
-    const ta = contentArea;
-    const start = ta.selectionStart; const end = ta.selectionEnd;
-    const text = ta.value;
-    const sel = text.slice(start, end);
-
-    let before = text.slice(0, start);
-    let after = text.slice(end);
-
-    switch (fmt) {
-      case '**':
-      case '*':
-      case '~~':
-      case '`':
-        before += fmt + sel + fmt;
-        break;
-      case '- ':
-      case '1. ': {
-        const lines = sel ? sel.split('\n') : [''];
-        const result = lines.map((l, i) => fmt + l).join('\n');
-        before += result;
-        break;
+  function draw(){
+    ctx.clearRect(0,0,c.width,c.height);
+    particles.forEach(p=>{
+      ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fillStyle=`rgba(108,92,231,${p.o})`;ctx.fill();
+      p.x+=p.dx;p.y+=p.dy;
+      if(p.x<0||p.x>c.width)p.dx*=-1;
+      if(p.y<0||p.y>c.height)p.dy*=-1;
+    });
+    // Connect nearby particles
+    for(let i=0;i<particles.length;i++){
+      for(let j=i+1;j<particles.length;j++){
+        const dx=particles[i].x-particles[j].x,dy=particles[i].y-particles[j].y;
+        const dist=Math.sqrt(dx*dx+dy*dy);
+        if(dist<120){
+          ctx.beginPath();ctx.moveTo(particles[i].x,particles[i].y);ctx.lineTo(particles[j].x,particles[j].y);
+          ctx.strokeStyle=`rgba(108,92,231,${0.1*(1-dist/120)})`;ctx.stroke();
+        }
       }
-      case '---':
-        before += '\n---\n';
-        break;
     }
-    ta.value = before + after;
-    ta.focus();
-    ta.setSelectionRange(before.length, before.length);
-    debouncedSave();
+    requestAnimationFrame(draw);
   }
-
-  /* ===== 事件绑定 ===== */
-  btnNew.addEventListener('click', createNote);
-
-  noteListEl.addEventListener('click', e => {
-    const delBtn = e.target.closest('.btn-del');
-    if (delBtn) { e.stopPropagation(); deleteNote(delBtn.dataset.del); return; }
-    const item = e.target.closest('.note-item');
-    if (item) selectNote(item.dataset.id);
-  });
-
-  titleInput.addEventListener('input', debouncedSave);
-  contentArea.addEventListener('input', () => { updateCharCount(); debouncedSave(); });
-
-  toolbar.addEventListener('click', e => {
-    const btn = e.target.closest('.btn-tool');
-    if (btn) applyFormat(btn.dataset.format);
-  });
-
-  document.addEventListener('keydown', e => {
-    if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); saveAndRender(); }
-    if ((e.ctrlKey || e.metaKey) && e.key === 'n') { e.preventDefault(); createNote(); }
-    if ((e.ctrlKey || e.metaKey) && e.key === 'b') { e.preventDefault(); applyFormat('**'); }
-    if ((e.ctrlKey || e.metaKey) && e.key === 'i') { e.preventDefault(); applyFormat('*'); }
-  });
-
-  // 点击列表空白处取消选中
-  document.addEventListener('click', e => {
-    if (e.target.closest('.note-item') || e.target.closest('.btn-del')
-        || e.target === noteListEl || e.target.closest('.empty-state')) return;
-    if (e.target.closest('#editor') || e.target.closest('#sidebar')) return;
-  });
-
-  /* ===== 初始化 ===== */
-  loadData();
-  if (notes.length > 0) { activeId = [...notes].sort((a, b) => b.updatedAt - a.updatedAt)[0].id; }
-  render();
+  draw();
 })();
+
+// ========== Navigation ==========
+function navigateTo(page){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  document.querySelectorAll('.nav-link').forEach(l=>{l.classList.remove('active');if(l.dataset.page===page)l.classList.add('active')});
+  window.scrollTo(0,0);
+  if(page==='courses')renderCourses();
+  if(page==='progress')renderProgress();
+  if(page==='community')renderCommunity();
+  if(page==='learn')updateLearnContent();
+}
+
+function selectLangAndGo(lang){
+  document.getElementById('learnLang').value=lang;
+  navigateTo('learn');
+}
+
+// ========== Auth ==========
+function showAuth(type){
+  document.getElementById('authModal').classList.add('show');
+  switchAuth(type);
+}
+function closeAuth(){document.getElementById('authModal').classList.remove('show')}
+function switchAuth(type){
+  document.getElementById('loginForm').style.display=type==='login'?'block':'none';
+  document.getElementById('registerForm').style.display=type==='register'?'block':'none';
+}
+function handleLogin(){
+  const email=document.getElementById('loginEmail').value;
+  const pwd=document.getElementById('loginPassword').value;
+  if(!email||!pwd){showToast('请填写完整的登录信息','error');return}
+  currentUser={name:email.split('@')[0],email:email,lang:'en',xp:1250,joined:new Date().toISOString()};
+  localStorage.setItem(APP_KEY+'user',JSON.stringify(currentUser));
+  closeAuth();updateNavAuth();showToast('登录成功，欢迎回来！','success');launchConfetti();
+}
+function handleRegister(){
+  const fn=document.getElementById('regFirstName').value;
+  const ln=document.getElementById('regLastName').value;
+  const email=document.getElementById('regEmail').value;
+  const pwd=document.getElementById('regPassword').value;
+  const lang=document.getElementById('regLang').value;
+  const agree=document.getElementById('regAgree').checked;
+  if(!fn||!ln||!email||!pwd){showToast('请填写完整的注册信息','error');return}
+  if(pwd.length<8){showToast('密码至少8位','error');return}
+  if(!agree){showToast('请同意服务条款','error');return}
+  currentUser={name:fn+ln,email:email,lang:lang,xp:100,joined:new Date().toISOString()};
+  localStorage.setItem(APP_KEY+'user',JSON.stringify(currentUser));
+  closeAuth();updateNavAuth();showToast('注册成功，开始你的学习之旅！','success');launchConfetti();
+}
+function handleLogout(){
+  currentUser=null;localStorage.removeItem(APP_KEY+'user');updateNavAuth();showToast('已退出登录','info');
+}
+function updateNavAuth(){
+  const right=document.getElementById('navRight');
+  if(currentUser){
+    right.innerHTML=`<div class="nav-avatar" onclick="handleLogout()" title="点击退出登录">${currentUser.name[0]}</div>`;
+  }else{
+    right.innerHTML=`<button class="btn-login" onclick="showAuth('login')">登录</button><button class="btn-register" onclick="showAuth('register')">注册</button>`;
+  }
+}
+
+// ========== Toast ==========
+function showToast(msg,type='info'){
+  const t=document.createElement('div');t.className='toast '+type;
+  const icons={success:'✓',error:'✗',info:'ℹ'};
+  t.innerHTML=`<span>${icons[type]||'ℹ'}</span><span>${msg}</span>`;
+  document.getElementById('toastContainer').appendChild(t);
+  setTimeout(()=>{t.style.opacity='0';t.style.transform='translateX(100px)';setTimeout(()=>t.remove(),300)},3000);
+}
+
+// ========== Confetti ==========
+function launchConfetti(){
+  const colors=['#6C5CE7','#00CEC9','#FDCB6E','#E17055','#00B894','#A29BFE'];
+  for(let i=0;i<40;i++){
+    const c=document.createElement('div');c.className='confetti-piece';
+    c.style.cssText=`left:${Math.random()*100}vw;top:-10px;background:${colors[Math.floor(Math.random()*colors.length)]};border-radius:${Math.random()>0.5?'50%':'2px'};width:${Math.random()*8+5}px;height:${Math.random()*8+5}px;animation-duration:${Math.random()*2+2}s;animation-delay:${Math.random()*0.5}s`;
+    document.body.appendChild(c);setTimeout(()=>c.remove(),4000);
+  }
+}
+
+// ========== Courses ==========
+function renderCourses(filter='all'){
+  const grid=document.getElementById('courseGrid');
+  const filtered=filter==='all'?COURSES:COURSES.filter(c=>c.lang===filter);
+  grid.innerHTML=filtered.map(c=>{
+    const levelNum=Object.keys(LEVEL_NAMES).indexOf(c.level)+1;
+    return `<div class="course-card animate-in" onclick="navigateTo('learn')">
+      <div class="course-card-img" style="background-image:url('${c.img}')">
+        <span class="course-card-badge badge-${c.lang}">${LANG_FLAGS[c.lang]} ${LANG_NAMES[c.lang]}</span>
+      </div>
+      <div class="course-card-body">
+        <div class="course-card-title">${c.title}</div>
+        <div class="course-card-sub">${c.sub}</div>
+        <div class="course-card-meta">
+          <span>📚 ${c.lessons}课时</span><span>⏱ ${c.hours}小时</span><span>📊 ${LEVEL_NAMES[c.level]}</span>
+        </div>
+        <div class="course-progress"><div class="course-progress-bar" style="width:${c.progress}%"></div></div>
+        <div class="course-card-footer">
+          <div class="course-level">${Array(5).fill(0).map((_,i)=>`<span class="${i<levelNum?'filled':''}"></span>`).join('')}</div>
+          <button class="course-start-btn">${c.progress>0?'继续学习':'开始学习'}</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function filterCourses(lang){
+  document.querySelectorAll('.course-filters .filter-btn').forEach(b=>b.classList.remove('active'));
+  event.target.classList.add('active');
+  renderCourses(lang);
+}
+
+// ========== Learn Modules ==========
+function switchLearnTab(tab){
+  document.querySelectorAll('.learn-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelector(`.learn-tab[data-tab="${tab}"]`).classList.add('active');
+  document.querySelectorAll('.learn-panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('panel-'+tab).classList.add('active');
+  updateLearnContent();
+}
+
+function updateLearnContent(){
+  vocabIndex=0;vocabFlipped=false;grammarScore={correct:0,wrong:0,streak:0};
+  loadVocab();loadGrammar();loadSpeaking();loadListening();
+}
+
+// --- Vocab ---
+function getVocabList(){
+  const lang=document.getElementById('learnLang').value;
+  const level=document.getElementById('learnLevel').value;
+  return (VOCAB_DATA[lang]&&VOCAB_DATA[lang][level])||(VOCAB_DATA[lang]&&VOCAB_DATA[lang].beginner)||VOCAB_DATA.en.beginner;
+}
+
+function loadVocab(){
+  const list=getVocabList();
+  vocabIndex=0;vocabFlipped=false;
+  renderVocabCard();
+}
+
+function renderVocabCard(){
+  const list=getVocabList();
+  if(vocabIndex>=list.length)vocabIndex=0;
+  const item=list[vocabIndex];
+  document.getElementById('vocabWord').textContent=vocabFlipped?item.meaning:item.word;
+  document.getElementById('vocabPhonetic').textContent=vocabFlipped?'':item.phonetic;
+  document.getElementById('vocabMeaning').textContent=vocabFlipped?item.word:item.meaning;
+  document.getElementById('vocabExample').textContent=vocabFlipped?'(点击翻转查看原文)':'"'+item.example+'"';
+  document.getElementById('vocabCurrent').textContent=vocabIndex+1;
+  document.getElementById('vocabTotal').textContent=list.length;
+  document.getElementById('vocabProgressBar').style.width=((vocabIndex+1)/list.length*100)+'%';
+}
+
+function flipVocabCard(){
+  vocabFlipped=!vocabFlipped;
+  const card=document.getElementById('vocabCard');
+  card.style.transform='rotateY(180deg)';
+  setTimeout(()=>{renderVocabCard();card.style.transform='rotateY(0deg)'},200);
+}
+
+function vocabMark(known){
+  if(known){
+    showToast('太棒了！继续加油 🎉','success');
+    grammarScore.streak++;
+  }else{
+    showToast('没关系，标记复习吧','info');
+    grammarScore.streak=0;
+  }
+  vocabIndex++;
+  vocabFlipped=false;
+  renderVocabCard();
+}
+
+// --- Grammar ---
+function getGrammarList(){
+  const lang=document.getElementById('learnLang').value;
+  const level=document.getElementById('learnLevel').value;
+  return (GRAMMAR_DATA[lang]&&GRAMMAR_DATA[lang][level])||(GRAMMAR_DATA[lang]&&GRAMMAR_DATA[lang].beginner)||GRAMMAR_DATA.en.beginner;
+}
+
+let currentGrammarQ=0;
+function loadGrammar(){
+  currentGrammarQ=0;grammarScore={correct:0,wrong:0,streak:0};
+  renderGrammarQ();
+}
+
+function renderGrammarQ(){
+  const list=getGrammarList();
+  if(currentGrammarQ>=list.length)currentGrammarQ=0;
+  const q=list[currentGrammarQ];
+  document.getElementById('grammarQText').innerHTML=q.q.replace('___','<span class="blank">&nbsp;&nbsp;&nbsp;&nbsp;</span>');
+  document.getElementById('grammarOptions').innerHTML=q.opts.map((o,i)=>`<div class="grammar-opt" onclick="checkGrammar(${i})">${o}</div>`).join('');
+  document.getElementById('grammarExplanation').classList.remove('show');
+  updateGrammarStats();
+}
+
+function checkGrammar(idx){
+  const list=getGrammarList();
+  const q=list[currentGrammarQ];
+  const opts=document.querySelectorAll('.grammar-opt');
+  if(opts[0].classList.contains('correct'))return;
+  opts.forEach((o,i)=>{
+    if(i===q.answer)o.classList.add('correct');
+    if(i===idx&&i!==q.answer)o.classList.add('wrong');
+  });
+  if(idx===q.answer){grammarScore.correct++;grammarScore.streak++;showToast('回答正确！','success');}
+  else{grammarScore.wrong++;grammarScore.streak=0;showToast('答错了，看看解析吧','error');}
+  const exp=document.getElementById('grammarExplanation');
+  exp.textContent='💡 '+q.explain;exp.classList.add('show');
+  updateGrammarStats();
+}
+
+function nextGrammarQ(){
+  currentGrammarQ++;renderGrammarQ();
+}
+
+function updateGrammarStats(){
+  document.getElementById('grammarCorrect').textContent=grammarScore.correct;
+  document.getElementById('grammarWrong').textContent=grammarScore.wrong;
+  document.getElementById('grammarStreak').textContent=grammarScore.streak;
+}
+
+// --- Speaking ---
+function getSpeakingList(){
+  const lang=document.getElementById('learnLang').value;
+  const level=document.getElementById('learnLevel').value;
+  return (SPEAKING_DATA[lang]&&SPEAKING_DATA[lang][level])||(SPEAKING_DATA[lang]&&SPEAKING_DATA[lang].beginner)||SPEAKING_DATA.en.beginner;
+}
+
+let speakIndex=0;
+function loadSpeaking(){
+  speakIndex=0;renderSpeaking();
+  // Init wave bars
+  const wave=document.getElementById('speakWave');
+  wave.innerHTML=Array(30).fill(0).map(()=>`<div class="speaking-wave-bar" style="height:8px"></div>`).join('');
+}
+
+function renderSpeaking(){
+  const list=getSpeakingList();
+  if(speakIndex>=list.length)speakIndex=0;
+  const item=list[speakIndex];
+  document.getElementById('speakTarget').textContent=item.text;
+  document.getElementById('speakTargetSub').textContent=item.sub;
+  document.getElementById('speakHint').textContent='点击按钮开始跟读';
+  document.getElementById('speakResult').classList.remove('show');
+}
+
+function toggleRecording(){
+  const btn=document.getElementById('speakBtn');
+  if(!isRecording){
+    isRecording=true;btn.classList.add('recording');btn.textContent='⏹';
+    document.getElementById('speakHint').textContent='正在录音...请朗读上方句子';
+    animateWave();
+  }else{
+    isRecording=false;btn.classList.remove('recording');btn.textContent='🎙️';
+    document.getElementById('speakHint').textContent='评分中...';
+    stopWaveAnimation();
+    setTimeout(()=>showSpeakingResult(),1000);
+  }
+}
+
+let waveAnim;
+function animateWave(){
+  const bars=document.querySelectorAll('.speaking-wave-bar');
+  function update(){
+    bars.forEach(b=>{b.style.height=Math.random()*50+8+'px'});
+    if(isRecording)waveAnim=requestAnimationFrame(update);
+  }
+  update();
+}
+function stopWaveAnimation(){
+  cancelAnimationFrame(waveAnim);
+  document.querySelectorAll('.speaking-wave-bar').forEach(b=>b.style.height='8px');
+}
+
+function showSpeakingResult(){
+  const score=Math.floor(Math.random()*30)+70;
+  const result=document.getElementById('speakResult');
+  const scoreEl=document.getElementById('speakScore');
+  const hint=document.getElementById('speakResultHint');
+  result.classList.add('show');
+  if(score>=90){result.className='speaking-result show great';scoreEl.textContent=score+'分';hint.textContent='发音非常标准！继续保持！';}
+  else if(score>=75){result.className='speaking-result show good';scoreEl.textContent=score+'分';hint.textContent='发音不错，注意语调细节';}
+  else{result.className='speaking-result show try';scoreEl.textContent=score+'分';hint.textContent='再试一次，注意每个音节的发音';}
+  document.getElementById('speakHint').textContent='点击麦克风按钮再次尝试';
+  if(score>=90)launchConfetti();
+}
+
+// --- Listening ---
+function getListeningList(){
+  const lang=document.getElementById('learnLang').value;
+  const level=document.getElementById('learnLevel').value;
+  return (LISTENING_DATA[lang]&&LISTENING_DATA[lang][level])||(LISTENING_DATA[lang]&&LISTENING_DATA[lang].beginner)||LISTENING_DATA.en.beginner;
+}
+
+let listenIndex=0;
+function loadListening(){
+  listenIndex=0;listeningAnswered=false;renderListening();
+}
+
+function renderListening(){
+  const list=getListeningList();
+  if(listenIndex>=list.length)listenIndex=0;
+  const item=list[listenIndex];
+  document.getElementById('listenAnswers').innerHTML=item.answers.map((a,i)=>`<div class="listening-answer" onclick="checkListening(${i})">${a}</div>`).join('');
+  document.getElementById('listenTranscript').classList.remove('show');
+  document.getElementById('listenTranscript').textContent='📝 原文：'+item.text;
+  listeningAnswered=false;
+}
+
+function setSpeed(s){
+  currentSpeed=s;
+  document.querySelectorAll('.speed-btn').forEach(b=>b.classList.remove('active'));
+  event.target.classList.add('active');
+}
+
+function playListening(){
+  const btn=document.getElementById('listenPlayBtn');
+  btn.classList.add('playing');btn.textContent='⏸';
+  const list=getListeningList();
+  const item=list[listenIndex];
+  // Use Web Speech API for TTS
+  if('speechSynthesis' in window){
+    const u=new SpeechSynthesisUtterance(item.text);
+    const langMap={en:'en-US',ja:'ja-JP',ko:'ko-KR',fr:'fr-FR',de:'de-DE'};
+    u.lang=langMap[document.getElementById('learnLang').value]||'en-US';
+    u.rate=currentSpeed;
+    u.onend=()=>{btn.classList.remove('playing');btn.textContent='▶'};
+    speechSynthesis.speak(u);
+  }else{
+    setTimeout(()=>{btn.classList.remove('playing');btn.textContent='▶'},2000);
+  }
+}
+
+function checkListening(idx){
+  if(listeningAnswered)return;
+  const list=getListeningList();
+  const item=list[listenIndex];
+  const opts=document.querySelectorAll('.listening-answer');
+  listeningAnswered=true;
+  opts.forEach((o,i)=>{
+    if(i===item.correct)o.classList.add('correct');
+    if(i===idx&&i!==item.correct)o.classList.add('wrong');
+  });
+  if(idx===item.correct){showToast('听力理解正确！','success');}
+  else{showToast('再听一遍试试','info');}
+  document.getElementById('listenTranscript').classList.add('show');
+  setTimeout(()=>{listenIndex++;renderListening()},3000);
+}
+
+// ========== Progress ==========
+function renderProgress(){
+  renderStreak();renderProgressStats();renderLangChart();renderHeatmap();renderAchievements();
+}
+
+function renderStreak(){
+  const days=['一','二','三','四','五','六','日'];
+  const today=new Date().getDay();
+  const container=document.getElementById('streakDays');
+  container.innerHTML=days.map((d,i)=>{
+    const isDone=i<(today===0?6:today);
+    const isToday=i===(today===0?6:today-1);
+    return `<div class="streak-day ${isDone?'done':''} ${isToday?'today':''}">${d}</div>`;
+  }).join('');
+}
+
+function renderProgressStats(){
+  const stats=[
+    {icon:'📚',val:'1,280',label:'已学单词'},{icon:'⏱',val:'86h',label:'学习时长'},{icon:'📝',val:'92%',label:'语法正确率'},{icon:'🔥',val:'7天',label:'连续打卡'}
+  ];
+  document.getElementById('progressStats').innerHTML=stats.map(s=>`<div class="progress-stat"><div class="progress-stat-icon">${s.icon}</div><div class="progress-stat-val">${s.val}</div><div class="progress-stat-label">${s.label}</div></div>`).join('');
+}
+
+function renderLangChart(){
+  const data=[
+    {lang:'英语',pct:72,cls:'en'},{lang:'日语',pct:45,cls:'ja'},{lang:'韩语',pct:30,cls:'ko'},{lang:'法语',pct:15,cls:'fr'},{lang:'德语',pct:5,cls:'de'}
+  ];
+  document.getElementById('langProgressChart').innerHTML=data.map(d=>`<div class="bar-row"><div class="bar-label">${d.lang}</div><div class="bar-track"><div class="bar-fill ${d.cls}" style="width:${d.pct}%">${d.pct}%</div></div></div>`).join('');
+}
+
+function renderHeatmap(){
+  const grid=document.getElementById('heatmap');
+  grid.innerHTML='';
+  for(let i=0;i<35;i++){
+    const lvl=Math.random();
+    const cls=lvl<0.2?'':lvl<0.4?'l1':lvl<0.6?'l2':lvl<0.8?'l3':'l4';
+    grid.innerHTML+=`<div class="heatmap-cell ${cls}"></div>`;
+  }
+}
+
+function renderAchievements(){
+  document.getElementById('achievementsGrid').innerHTML=ACHIEVEMENTS.map(a=>`<div class="achievement ${a.unlocked?'unlocked':'locked'}">
+    ${a.unlocked?'<div class="achievement-badge">✓</div>':''}
+    <div class="achievement-icon">${a.icon}</div>
+    <div class="achievement-name">${a.name}</div>
+    <div class="achievement-desc">${a.desc}</div>
+  </div>`).join('');
+}
+
+// ========== Path ==========
+function selectAssessment(el,group){
+  el.parentElement.querySelectorAll('.assessment-opt').forEach(o=>o.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function generatePath(){
+  const lang=document.querySelector('#pathLangOptions .selected')?.dataset.value||'en';
+  const level=document.querySelector('#pathLevelOptions .selected')?.dataset.value||'beginner';
+  const goal=document.querySelector('#pathGoalOptions .selected')?.dataset.value||'travel';
+
+  const goalNames={travel:'旅行沟通',work:'职场应用',exam:'考试备考',culture:'文化兴趣'};
+  const levelSteps={beginner:['发音入门','基础词汇','简单句型','日常问候','基础对话'],elementary:['词汇扩展','语法进阶','场景会话','阅读入门','听力提升'],intermediate:['高级语法','口语强化','文化专题','写作训练','综合实战'],advanced:['流利表达','专业领域','文学鉴赏','商务沟通','母语思维']};
+
+  const steps=levelSteps[level]||levelSteps.beginner;
+  const timeline=document.getElementById('pathTimeline');
+  const nodes=document.getElementById('pathNodes');
+  timeline.style.display='block';
+
+  nodes.innerHTML=steps.map((step,i)=>{
+    const isComplete=i<2;const isCurrent=i===2;
+    return `<div class="path-node">
+      <div class="path-dot ${isComplete?'completed':''} ${isCurrent?'current':''}"></div>
+      <div class="path-content">
+        <h4>第${i+1}阶段：${step}</h4>
+        <p>${getPathDesc(step,lang,goal)}</p>
+        <div class="path-meta"><span>📚 ${5+i*2}课时</span><span>⏱ ${3+i}小时</span><span>🎯 ${goalNames[goal]}</span></div>
+      </div>
+    </div>`;
+  }).join('');
+
+  showToast('学习路径已生成！','success');
+  timeline.scrollIntoView({behavior:'smooth'});
+}
+
+function getPathDesc(step,lang,goal){
+  const descs={
+    '发音入门':`系统学习${LANG_NAMES[lang]}发音规则，建立正确的语音基础`,
+    '基础词汇':`掌握${LANG_NAMES[lang]}最常用的200个核心词汇`,
+    '简单句型':`学习${LANG_NAMES[lang]}基本句型结构，能组成简单句子`,
+    '日常问候':`熟练运用日常问候与自我表达`,
+    '基础对话':`能在${goal==='travel'?'旅行':'日常'}场景中进行简单对话`,
+    '词汇扩展':'扩展到500+词汇量，涵盖多场景',
+    '语法进阶':'掌握核心语法，理解复合句结构',
+    '场景会话':'餐厅、购物、问路等多场景实战',
+    '阅读入门':'阅读简短文章，获取关键信息',
+    '听力提升':'适应自然语速，抓住对话要点',
+    '高级语法':'掌握虚拟语气、被动等高级语法',
+    '口语强化':'流利表达观点，讨论抽象话题',
+    '文化专题':'深入了解语言背后的文化内涵',
+    '写作训练':'从日记到短文，系统训练写作',
+    '综合实战':'综合运用四项技能完成真实任务',
+    '流利表达':'接近母语者的表达流畅度',
+    '专业领域':'掌握专业术语与行业表达',
+    '文学鉴赏':'阅读文学作品，理解深层含义',
+    '商务沟通':'商务邮件、会议、谈判全场景',
+    '母语思维':'以目标语言思考，无需心译'
+  };
+  return descs[step]||'系统学习与实战训练';
+}
+
+// ========== Community ==========
+function renderCommunity(){
+  renderPosts();renderLeaderboard();renderHotTopics();
+}
+
+function renderPosts(){
+  document.getElementById('communityPosts').innerHTML=COMMUNITY_POSTS.map(p=>`<div class="post-card">
+    <div class="post-header">
+      <div class="post-avatar">${p.avatar}</div>
+      <div class="post-user-info"><div class="name">${p.user}</div><div class="time">${p.time}</div></div>
+      <span class="post-tag ${p.tagColor}">${p.tag}</span>
+    </div>
+    <div class="post-body">${p.body}</div>
+    <div class="post-actions">
+      <div class="post-action" onclick="this.classList.toggle('liked')">❤️ <span>${p.likes}</span></div>
+      <div class="post-action">💬 <span>${p.comments}</span></div>
+      <div class="post-action">🔗 分享</div>
+    </div>
+  </div>`).join('');
+}
+
+function renderLeaderboard(){
+  document.getElementById('leaderboard').innerHTML=LEADERBOARD.map((u,i)=>{
+    const cls=i===0?'top1':i===1?'top2':i===2?'top3':'';
+    return `<div class="leaderboard-item"><div class="leaderboard-rank ${cls}">${i+1}</div><div class="leaderboard-name">${u.name}</div><div class="leaderboard-xp">${u.xp} XP</div></div>`;
+  }).join('');
+}
+
+function renderHotTopics(){
+  document.getElementById('hotTopics').innerHTML=HOT_TOPICS.map(t=>`<div class="hot-topic"><div class="topic-title">${t.title}</div><div class="topic-meta">${t.meta}</div></div>`).join('');
+}
+
+// ========== Init ==========
+updateNavAuth();
+renderCourses();
+
+// Speaking wave bars animation (idle)
+setInterval(()=>{
+  if(!isRecording){
+    document.querySelectorAll('.speaking-wave-bar').forEach(b=>{
+      b.style.height=Math.random()*12+4+'px';
+    });
+  }
+},500);
 </script>
 </body>
 </html>
